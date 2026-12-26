@@ -76,6 +76,7 @@ export default function TalkAgent({ lang = "en" }: { lang?: string }) {
   const [emergency, setEmergency] = useState(false);
   const [savedNote, setSavedNote] = useState("");
   const [liveText, setLiveText] = useState("");
+  const [aiInfo, setAiInfo] = useState("");
   const recRef = useRef<any>(null);
   const callRef = useRef(false); const mutedRef = useRef(false);
   const speakingRef = useRef(false); const thinkingRef = useRef(false);
@@ -154,8 +155,10 @@ export default function TalkAgent({ lang = "en" }: { lang?: string }) {
     try {
       const prompt = `You are Jeevan, a warm live AI care companion on a voice call with an elderly parent in ${th ? "Thai" : "simple English"}. Parent just said: "${userText}". Known today: ${JSON.stringify(a)}. Reply in maximum 2 short caring sentences, spoken style. Do not diagnose, do not prescribe medicine, do not claim to be a doctor. End by asking exactly this next question: "${nextQ}"`;
       const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
-      if (r.ok) { const j = await r.json(); if (j?.text) return String(j.text).slice(0, 500); }
-    } catch {}
+      const j = await r.json().catch(() => null);
+      if (r.ok && j?.text) { setAiInfo(`🤖 Real AI reply · model: ${j.model || "OpenRouter free"}`); return String(j.text).slice(0, 500); }
+      setAiInfo(`⚠️ Fallback script used — AI error: ${j?.error || ("HTTP " + r.status)}${j?.reasons?.[0] ? " · " + j.reasons[0] : ""}`);
+    } catch (e: any) { setAiInfo(`⚠️ Fallback script used — network error: ${String(e?.message || e).slice(0, 120)}`); }
     return fallback;
   }
 
@@ -191,7 +194,7 @@ export default function TalkAgent({ lang = "en" }: { lang?: string }) {
           : (th ? "วันนี้ครบแล้วครับ ผมบันทึกให้ครอบครัวแล้ว พักผ่อน ดื่มน้ำ เดินเบา ๆ นะครับ คุยต่อได้เลย" : "All done for today. I saved everything for your family. Rest, drink water, gentle walk. We can keep talking."))
       : (th ? Q[next].th : Q[next].en);
     thinkingRef.current = true; setCallState("thinking");
-    const reply = next === "done" && curStage !== "done" ? (th ? `ขอบคุณครับ ${nextQ}` : `Thank you. ${nextQ}`) : await aiReply(text, nextQ, a);
+    const reply = await aiReply(text, nextQ, a);
     thinkingRef.current = false;
     setMsgs(m => [...m, { who: "agent", text: reply }]);
     if (callRef.current) speakText(reply);
@@ -253,6 +256,7 @@ export default function TalkAgent({ lang = "en" }: { lang?: string }) {
         <div ref={endRef} />
       </div>}
       {savedNote && <div className="ok">{savedNote}</div>}
+      {aiInfo && <p className="muted" style={{ fontSize: 12 }}>{aiInfo}</p>}
 
       {inCall && stage !== "done" && <>
         <div className="q">{th ? "พูดได้เลย หรือแตะคำตอบ" : "Just speak, or tap an answer"}</div>
