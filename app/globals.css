@@ -45,3 +45,18 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .chart{width:100%;height:140px;background:#fff;border-radius:14px;margin:10px 0}
 .printarea{white-space:pre-wrap;background:#fffdf7;border:1px dashed #d9c9a8;border-radius:16px;padding:16px;font-size:16px}
 @media print{.nav,.hero,.tabs,.cta,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}}
+
+/* Judge-clean UI */
+.hero{padding:36px 0 18px}
+.hero h1{font-size:clamp(56px,10vw,92px);margin:10px 0}
+.problem{background:#fff;border:2px solid #f0cf9f;border-radius:20px;padding:18px 22px;font-size:clamp(21px,3.4vw,28px);max-width:860px;margin:14px auto;color:#7a3b12}
+.solution{font-weight:700;color:#0b3d2c!important}
+.bigcta .btn{flex:1;min-width:220px;padding:20px 18px;font-size:24px;border-radius:20px}
+.howtitle{font-size:30px;color:#0b3d2c;margin:28px 0 12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:960px;margin:0 auto}
+.step{background:#dff3e8;border:2px solid #0b5d43;border-radius:20px;padding:20px;font-size:22px;font-weight:900;color:#0b3d2c;text-align:left}
+.stepstrip{background:#0b5d43;color:#fff;border-radius:14px;padding:12px 16px;font-size:20px;font-weight:900;margin:12px 0}
+.tabs{position:sticky;top:64px;z-index:15;background:rgba(255,248,238,.96);padding:10px;border:1px solid #ead9bf;border-radius:20px}
+.tab{font-size:19px;padding:12px 18px}
+.card{border-radius:28px;padding:30px}
+@media(max-width:640px){.hero{padding-top:24px}.bigcta .btn{min-width:100%;font-size:23px}.tabs{top:104px}.tab{flex:1;font-size:17px;padding:11px 8px}.card{padding:20px}.step{font-size:20px}}
