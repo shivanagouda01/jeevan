@@ -51,7 +51,7 @@ npm run dev
 
 ## AI provider (OpenRouter / Gemini)
 AI Daily Health Note, medicine safety note and food fallback try, in order:
-1. **OpenRouter** — set in Vercel env: `NEXT_PUBLIC_OPENROUTER_API_KEY` (your key) and `NEXT_PUBLIC_OPENROUTER_MODEL=prime-intellect/intellect-4:free` (Prime Intellect: INTELLECT-4 free). Calls `https://openrouter.ai/api/v1/chat/completions`.
+1. **OpenRouter** — set in Vercel env: `OPENROUTER_API_KEY` (your key — server-only, no `NEXT_PUBLIC_` prefix needed) and optionally `OPENROUTER_MODEL=prime-intellect/intellect-4:free`. The browser calls the secure server route `/api/ai`; the key is never exposed to the client (Prime Intellect: INTELLECT-4 free). Server route calls `https://openrouter.ai/api/v1/chat/completions`.
 2. **Gemini** — `NEXT_PUBLIC_GEMINI_API_KEY` if set.
 3. Rule-based fallback — always works, no key required. Never commit a real key to GitHub.
 After adding env vars in Vercel, redeploy.
