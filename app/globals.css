@@ -183,3 +183,23 @@ details.expand{border:2px solid #ead9bf;border-radius:18px;padding:14px 18px;mar
 @keyframes talkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 .talk-inputrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
 @media(max-width:640px){.talkmsg{max-width:94%;font-size:20px}.talk-mic{font-size:26px;padding:20px 12px}.talk-inputrow{grid-template-columns:1fr}.floatnav-item{font-size:12px;padding:8px 6px}.floatnav-item span{font-size:15px}}
+
+/* Talk Live impossible to miss */
+.talk-first{flex-direction:column;align-items:center;gap:14px}
+.talk-live-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:min(680px,100%);min-height:132px;padding:22px 24px;border-radius:32px;background:linear-gradient(135deg,#ff7a00,#e65100);color:#fff;text-decoration:none;font-size:clamp(38px,7vw,58px);font-weight:1000;letter-spacing:.02em;line-height:1;box-shadow:0 22px 48px rgba(230,81,0,.42),0 0 0 6px rgba(255,145,0,.22);animation:talklivepulse 1.6s ease-in-out infinite}
+.talk-live-hero small{font-size:clamp(16px,2.6vw,21px);font-weight:800;letter-spacing:0;text-align:center}
+.talk-live-icon{font-size:54px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+@keyframes talklivepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.talk-live-hero{animation:none}}
+.floatnav-item em{font-style:normal}
+.floatnav-item.talk-highlight{background:#ff7a00;color:#fff;box-shadow:0 0 0 3px #ffb74d,0 10px 24px rgba(255,122,0,.5);transform:translateY(-6px) scale(1.08)}
+.floatnav-item.talk-highlight.on{background:#e65100;color:#fff;box-shadow:0 0 0 4px #fff,0 12px 28px rgba(230,81,0,.55)}
+@media(max-width:640px){
+  .floatnav{width:calc(100vw - 10px);max-width:calc(100vw - 10px);gap:2px;padding:6px 4px;bottom:8px}
+  .floatnav-item{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:1px;font-size:11px;line-height:1.05;padding:7px 1px}
+  .floatnav-item span{font-size:19px;line-height:1}
+  .floatnav-item em{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .floatnav-item.talk-highlight{transform:translateY(-8px) scale(1.06);padding-top:10px;padding-bottom:10px}
+  .talk-live-hero{min-height:148px;border-radius:28px}
+}
+@media(max-width:380px){.floatnav-item{font-size:10px}.floatnav-item span{font-size:17px}}

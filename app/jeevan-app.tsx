@@ -212,8 +212,13 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <h1>Jeevan</h1>
           <div className="problem"><b>{t.problem}</b></div>
           <p className="solution">{t.solution}</p>
-          <div className="cta bigcta">
-            <button className="btn orange" onClick={demoMode}>{t.demo}</button><Link href="/talk" className="btn" style={{textDecoration:"none"}}>🎙️ {lang==="th"?"คุยกับ Jeevan AI":"Talk to Jeevan AI"}</Link>
+          <div className="cta bigcta talk-first">
+            <Link href="/talk" className="talk-live-hero" aria-label={lang==="th"?"คุยสดกับ Jeevan AI":"Talk live with Jeevan AI"}>
+              <span className="talk-live-icon">🎙️</span>
+              <span>{lang==="th"?"คุยสดกับ Jeevan AI":"TALK LIVE"}</span>
+              <small>{lang==="th"?"แตะแล้วพูด — ถามความรู้สึก ความปวด ยา และอาหาร":"Tap and speak — feeling, pain, tablets & food"}</small>
+            </Link>
+            <button className="btn orange" onClick={demoMode}>{t.demo}</button>
           </div>
           <h2 className="howtitle">{t.how}</h2>
           <div className="steps">
@@ -337,8 +342,8 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
         )}
 
         <nav className="floatnav" aria-label="Jeevan navigation">
-          {([["home", "/", "🏠", t.home], ["talk", "/talk", "🎙️", t.talk], ["food", "/food", "📸", "Food"], ["physio", "/physio", "🧘", t.physio], ["tablets", "/tablets", "💊", t.tablets], ["agents", "/agents", "🤖", t.agents]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
-            <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} className={"floatnav-item" + (tab === k ? " on" : "")}><span>{icon}</span>{label}</Link>
+          {([["home", "/", "🏠", "Home"], ["food", "/food", "📸", "Food"], ["talk", "/talk", "🎙️", "Talk"], ["physio", "/physio", "🧘", "Physio"], ["tablets", "/tablets", "💊", "Tablets"], ["agents", "/agents", "🤖", "Agents"]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
+            <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} aria-label={k === "talk" ? "Talk live with Jeevan AI" : label} className={"floatnav-item" + (k === "talk" ? " talk-highlight" : "") + (tab === k ? " on" : "")}><span>{icon}</span><em>{label}</em></Link>
           ))}
         </nav>
         <footer>Jeevan — Life Companion for Parents · Built at ETHChiangmai & Longevity Hackathon 2026 · Longevity track<br />General wellness guidance only, not medical advice. Always follow your doctor.</footer>
