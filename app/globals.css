@@ -162,3 +162,13 @@ a.logo{text-decoration:none}
 details.expand{border:2px solid #ead9bf;border-radius:18px;padding:14px 18px;margin:14px 0;background:#fffdf7}details.expand summary{font-size:22px;font-weight:900;color:#0b3d2c;cursor:pointer;padding:6px 0}
 .filepicker{display:block;border:3px dashed #0b5d43;background:#dff3e8;color:#0b3d2c;border-radius:18px;padding:20px;text-align:center;font-size:21px;font-weight:900;cursor:pointer;margin:12px 0}.filepicker input{display:none}
 .rb-label{font-size:4.6px}.rb-label.on{font-size:5.2px}
+
+/* Kleros agents */
+.agentgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.agentcard{display:flex;flex-direction:column;gap:8px;text-align:left;background:#fffdf7;border:3px solid #ead9bf;border-radius:22px;padding:20px;font-size:19px;color:#21312a}
+.agentcard.sel{border-color:#0b5d43;background:#dff3e8;box-shadow:0 12px 28px rgba(11,93,67,.16)}
+.agentcard:disabled{opacity:.65}
+.agenticon{font-size:44px}
+.agentmeta{font-weight:900;color:#0b5d43}
+.hashcode{word-break:break-all;font-size:15px;background:#fff;border:1px dashed #d9c9a8;border-radius:10px;padding:8px;display:block;margin:6px 0}
+@media(max-width:640px){.floatnav-item{font-size:13px;padding:8px 7px}.floatnav-item span{font-size:16px}}
