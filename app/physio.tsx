@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Body3D from "./body3d";
 
 type Lang = "en" | "hi" | "kn" | "th";
 type Loc = "neck" | "shoulder" | "back" | "knee" | "hip" | "ankle" | "wrist" | "general";
@@ -86,6 +87,8 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
   const [level, setLevel] = useState(3);
   const [done, setDone] = useState<boolean[]>([false, false, false]);
   const [timer, setTimer] = useState<number | null>(null);
+  const [sel, setSel] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const [seconds, setSeconds] = useState(0);
   const ref = useRef<ReturnType<typeof setInterval> | null>(null);
   const today = new Date().toISOString().slice(0, 10);
@@ -103,7 +106,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
   }, []);
 
   function pick(l: Loc) {
-    setLoc(l); setDone([false, false, false]); onDoneCount?.(0);
+    setLoc(l); setSel(0); setPlaying(true); setDone([false, false, false]); onDoneCount?.(0);
     localStorage.setItem("jeevan-physio-" + today, JSON.stringify([false, false, false]));
     localStorage.setItem("jeevan-pain-" + today, JSON.stringify({ loc: l, level }));
   }
@@ -135,16 +138,24 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
       <p className="muted">{t.watch} Gentle elderly-safe exercises. Not medical treatment.</p>
 
       <div className="q">{t.where}</div>
-      <div className="bodymap" role="group" aria-label="Pain location">
-        <div className="bodyfig" aria-hidden="true">
-          <span className="bf-head">●</span><span className="bf-torso">│</span><span className="bf-legs">╱ ╲</span>
-        </div>
-        <div className="choices" style={{ flex: 1 }}>
-          {LOCS.map((l) => (
-            <button key={l.id} type="button" className={"choice" + (loc === l.id ? " on" : "")} onClick={() => pick(l.id)}>
-              {l.icon} {l.label}
+      <div className="physio-stage">
+        <Body3D loc={loc} anim={plan[sel].anim} playing={playing} onPick={pick} />
+        <div className="physio-side">
+          <p className="muted" style={{marginTop:0}}>Tap the <b>red pain area</b> on the 3D body, or tap a button:</p>
+          <div className="choices">
+            {LOCS.map((l) => (
+              <button key={l.id} type="button" className={"choice" + (loc === l.id ? " on" : "")} onClick={() => pick(l.id)}>
+                {l.icon} {l.label}
+              </button>
+            ))}
+          </div>
+          <div className="nowbox">
+            <b>▶ Now showing: {plan[sel].name}</b>
+            <span>Watch the 3D body move, then copy slowly.</span>
+            <button type="button" className="btn orange" onClick={() => setPlaying(!playing)}>
+              {playing ? "⏸ Pause movement" : "▶ Play movement"}
             </button>
-          ))}
+          </div>
         </div>
       </div>
 
@@ -164,9 +175,9 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
       <div className="q">{t.plan} — {LOCS.find((l) => l.id === loc)?.label}</div>
       <div className="grid">
         {plan.map((ex, i) => (
-          <div key={ex.name} className="note" style={{ margin: 0 }}>
+          <div key={ex.name} className={"note excard" + (sel === i ? " sel" : "")} style={{ margin: 0 }} onClick={() => { setSel(i); setPlaying(true); }}>
             <h3 style={{ marginTop: 0 }}>{i + 1}. {ex.name}</h3>
-            <Figure anim={ex.anim} />
+            {sel === i ? <div className="ok" style={{margin:"8px 0"}}>▶ Playing on 3D body above</div> : <button type="button" className="btn ghost" style={{width:"100%"}} onClick={() => { setSel(i); setPlaying(true); }}>▶ Show on 3D body</button>}
             <ol className="list">{ex.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             <p><span className="pill">🔁 {ex.reps}</span> <span className="pill">⏱ {ex.secs}s</span></p>
             {timer === i ? (

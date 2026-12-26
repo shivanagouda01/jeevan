@@ -90,3 +90,18 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .fig-march .fig-leg-r{animation:march 1.2s ease-in-out infinite reverse}
 @keyframes march{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-30deg)}}
 @media(prefers-reduced-motion:reduce){.physiofig *{animation:none!important}}
+
+/* 3D physio body + clean stage */
+.physio-stage{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:20px;align-items:start;margin:14px 0}
+.body3dwrap{position:relative;background:#fff;border:2px solid #ead9bf;border-radius:26px;padding:12px;box-shadow:0 14px 34px rgba(80,55,20,.10)}
+.body3d{width:100%;height:auto;display:block;border-radius:20px;touch-action:none;cursor:grab}
+.body3d:active{cursor:grabbing}
+.body3dhint{text-align:center;font-weight:900;color:#0b3d2c;padding:10px 6px 4px;font-size:19px}
+.body3dspin{width:100%;margin-top:8px;padding:12px;font-size:19px}
+.physio-side .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.physio-side .choice{min-width:0;padding:16px 8px}
+.nowbox{margin-top:16px;background:#dff3e8;border:2px solid #0b5d43;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px;font-size:21px}
+.nowbox .btn{width:100%}
+.excard{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.excard.sel{border:3px solid #0b5d43;background:#f2fbf5;box-shadow:0 12px 28px rgba(11,93,67,.16)}
+@media(max-width:760px){.physio-stage{grid-template-columns:1fr}.body3dwrap{max-width:430px;margin:0 auto;width:100%}.physio-side .choice{font-size:20px}}
