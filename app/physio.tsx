@@ -2,15 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import Body3D from "./body3d";
 
-type Lang = "en" | "hi" | "kn" | "th";
+type Lang = "en" | "th";
 type Loc = "neck" | "shoulder" | "back" | "knee" | "hip" | "ankle" | "wrist" | "general";
 type Anim = "neck" | "arm" | "sit" | "heel" | "leg" | "twist" | "circle" | "march";
 type Ex = { name: string; anim: Anim; steps: string[]; reps: string; secs: number };
 
 const H: Record<Lang, Record<string, string>> = {
   en: { title: "🧘 Gentle Physio for Parents", where: "1. Where is the pain?", level: "2. Pain level?", plan: "3. Your gentle exercises", done: "Done today", start: "▶ Start timer", stop: "Stop", watch: "Watch the figure move, then copy slowly." },
-  hi: { title: "🧘 माता-पिता के लिए हल्की फिज़ियो", where: "1. दर्द कहाँ है?", level: "2. दर्द कितना है?", plan: "3. आपके हल्के व्यायाम", done: "आज हो गया", start: "▶ टाइमर शुरू करें", stop: "रोकें", watch: "आकृति की गति देखें, फिर धीरे-धीरे करें।" },
-  kn: { title: "🧘 ಪೋಷಕರಿಗೆ ಸೌಮ್ಯ ಫಿಸಿಯೋ", where: "1. ನೋವು ಎಲ್ಲಿದೆ?", level: "2. ನೋವಿನ ಮಟ್ಟ?", plan: "3. ನಿಮ್ಮ ಸೌಮ್ಯ ವ್ಯಾಯಾಮಗಳು", done: "ಇಂದು ಆಯಿತು", start: "▶ ಟೈಮರ್ ಶುರು ಮಾಡಿ", stop: "ನಿಲ್ಲಿಸಿ", watch: "ಆಕೃತಿ ಚಲನೆ ನೋಡಿ, ನಂತರ ನಿಧಾನವಾಗಿ ಮಾಡಿ." },
   th: { title: "🧘 กายภาพบำบัดเบา ๆ สำหรับพ่อแม่", where: "1. ปวดตรงไหน?", level: "2. ระดับความปวด?", plan: "3. ท่าออกกำลังกายเบา ๆ ของคุณ", done: "ทำวันนี้แล้ว", start: "▶ เริ่มจับเวลา", stop: "หยุด", watch: "ดูรูปเคลื่อนไหว แล้วทำตามช้า ๆ" },
 };
 

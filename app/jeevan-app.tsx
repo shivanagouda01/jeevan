@@ -4,16 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import FoodScan from "./food-scan";
 import Physio from "./physio";
+import TabletSystem from "./tablet";
 
-type Lang = "en" | "hi" | "kn" | "th";
+type Lang = "en" | "th";
 type Tab = "home" | "food" | "physio";
 type CheckIn = { date: string; feeling: string; medicine: string; sleep: string; pain: string; note: string; at: string };
 type Reminder = { name: string; time: string };
 
 const T: Record<Lang, Record<string, string>> = {
   en: { tag: "Life Companion for Parents", home:"Home", hero: "Two minutes a day. A longer, healthier life for Amma and Appa.", sub: "Jeevan checks in with parents by voice, keeps medicines safe, watches sugar in food, guides gentle physio — and alerts the family if something is wrong.", start: "Start today's check-in", family: "See family dashboard", checkin: "Daily Check-in", familyTab: "Family", medicine: "Medicine", food: "Food & Sugar", physio: "Physio", feeling: "How are you feeling today?", medQ: "Did you take your medicine?", sleepQ: "How did you sleep last night?", painQ: "Any pain today?", yes: "Yes ✅", no: "No ❌", good: "Good 😊", ok: "Okay 😐", bad: "Not good 😟", save: "Save check-in", speak: "🎤 Speak", note: "Anything to tell your family? (type or speak)", insights:"Health Score", demo:"▶ Demo Mode for Judges", sos:"🆘 Emergency SOS", aiNote:"AI Daily Health Note", problem:"Problem: Parents live alone. Medicine, food, sleep and pain problems are found too late.", solution:"Solution: Jeevan asks 4 simple questions every day, then alerts family if something is wrong.", foodScan:"📸 Food Scan", familyAlert:"🚨 Family Alert", how:"How it works", step1:"1. Parent answers by voice or big buttons", step2:"2. Jeevan makes health score + food and medicine help", step3:"3. Family sees alert, SOS and doctor summary" },
-  hi: { tag: "माता-पिता के लिए जीवन साथी", home:"होम", hero: "रोज़ दो मिनट। अम्मा-अप्पा के लिए लंबा, स्वस्थ जीवन।", sub: "जीवन आवाज़ से माता-पिता की ख़बर लेता है, दवाई सुरक्षित रखता है, खाने में चीनी देखता है, हल्की फिज़ियो कराता है — और कुछ ग़लत हो तो परिवार को अलर्ट भेजता है।", start: "आज का चेक-इन शुरू करें", family: "परिवार डैशबोर्ड देखें", checkin: "रोज़ का चेक-इन", familyTab: "परिवार", medicine: "दवाई", food: "खाना और चीनी", physio: "फिज़ियो", feeling: "आज आप कैसा महसूस कर रहे हैं?", medQ: "क्या आपने दवाई ली?", sleepQ: "कल रात नींद कैसी रही?", painQ: "आज कोई दर्द है?", yes: "हाँ ✅", no: "नहीं ❌", good: "अच्छा 😊", ok: "ठीक है 😐", bad: "अच्छा नहीं 😟", save: "चेक-इन सेव करें", speak: "🎤 बोलें", note: "परिवार को कुछ बताना है? (लिखें या बोलें)", insights:"स्वास्थ्य स्कोर", demo:"▶ जजों के लिए डेमो", sos:"🆘 आपातकालीन SOS", aiNote:"AI दैनिक स्वास्थ्य नोट", problem:"समस्या: माता-पिता अकेले रहते हैं। दवाई, खाना, नींद और दर्द की समस्या देर से पता चलती है।", solution:"समाधान: जीवन रोज़ 4 आसान सवाल पूछता है, कुछ ग़लत हो तो परिवार को अलर्ट भेजता है।", foodScan:"📸 फूड स्कैन", familyAlert:"🚨 परिवार अलर्ट", how:"यह कैसे काम करता है", step1:"1. माता-पिता आवाज़ या बड़े बटन से जवाब दें", step2:"2. जीवन स्वास्थ्य स्कोर, खाना और दवाई में मदद करे", step3:"3. परिवार अलर्ट, SOS और डॉक्टर सारांश देखे" },
-  kn: { tag: "ಪೋಷಕರಿಗೆ ಜೀವನ ಸಂಗಾತಿ", home:"ಮುಖಪುಟ", hero: "ದಿನಕ್ಕೆ ಎರಡು ನಿಮಿಷ. ಅಮ್ಮ-ಅಪ್ಪನಿಗೆ ದೀರ್ಘ, ಆರೋಗ್ಯಕರ ಜೀವನ.", sub: "ಜೀವನ್ ಧ್ವನಿಯಿಂದ ಪೋಷಕರ ಆರೋಗ್ಯ ಕೇಳುತ್ತದೆ, ಔಷಧಿ ಸುರಕ್ಷಿತವಾಗಿಡುತ್ತದೆ, ಆಹಾರದಲ್ಲಿ ಸಕ್ಕರೆ ನೋಡುತ್ತದೆ, ಸೌಮ್ಯ ಫಿಸಿಯೋ ಮಾಡಿಸುತ್ತದೆ — ಏನಾದರೂ ತಪ್ಪಾದರೆ ಕುಟುಂಬಕ್ಕೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸುತ್ತದೆ.", start: "ಇಂದಿನ ಚೆಕ್-ಇನ್ ಶುರು ಮಾಡಿ", family: "ಕುಟುಂಬ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನೋಡಿ", checkin: "ದೈನಂದಿನ ಚೆಕ್-ಇನ್", familyTab: "ಕುಟುಂಬ", medicine: "ಔಷಧಿ", food: "ಆಹಾರ ಮತ್ತು ಸಕ್ಕರೆ", physio: "ಫಿಸಿಯೋ", feeling: "ಇಂದು ನೀವು ಹೇಗೆ ಅನುಭವಿಸುತ್ತಿದ್ದೀರಿ?", medQ: "ನೀವು ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರಾ?", sleepQ: "ನಿನ್ನೆ ರಾತ್ರಿ ನಿದ್ರೆ ಹೇಗಿತ್ತು?", painQ: "ಇಂದು ನೋವು ಇದೆಯಾ?", yes: "ಹೌದು ✅", no: "ಇಲ್ಲ ❌", good: "ಚೆನ್ನಾಗಿದೆ 😊", ok: "ಸರಿ ಇದೆ 😐", bad: "ಚೆನ್ನಾಗಿಲ್ಲ 😟", save: "ಚೆಕ್-ಇನ್ ಉಳಿಸಿ", speak: "🎤 ಮಾತನಾಡಿ", note: "ಕುಟುಂಬಕ್ಕೆ ಏನಾದರೂ ಹೇಳಬೇಕಾ? (ಬರೆಯಿರಿ ಅಥವಾ ಮಾತನಾಡಿ)", insights:"ಆರೋಗ್ಯ ಸ್ಕೋರ್", demo:"▶ ತೀರ್ಪುಗಾರರ ಡೆಮೋ", sos:"🆘 ತುರ್ತು SOS", aiNote:"AI ದೈನಂದಿನ ಆರೋಗ್ಯ ಟಿಪ್ಪಣಿ", problem:"ಸಮಸ್ಯೆ: ಪೋಷಕರು ಒಬ್ಬರೇ ಇರುತ್ತಾರೆ. ಔಷಧಿ, ಆಹಾರ, ನಿದ್ರೆ, ನೋವಿನ ಸಮಸ್ಯೆ ತಡವಾಗಿ ತಿಳಿಯುತ್ತದೆ.", solution:"ಪರಿಹಾರ: ಜೀವನ್ ಪ್ರತಿದಿನ 4 ಸುಲಭ ಪ್ರಶ್ನೆ ಕೇಳುತ್ತದೆ, ತಪ್ಪಾದರೆ ಕುಟುಂಬಕ್ಕೆ ಎಚ್ಚರಿಕೆ.", foodScan:"📸 ಫುಡ್ ಸ್ಕ್ಯಾನ್", familyAlert:"🚨 ಕುಟುಂಬ ಎಚ್ಚರಿಕೆ", how:"ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ", step1:"1. ಪೋಷಕರು ಧ್ವನಿ ಅಥವಾ ದೊಡ್ಡ ಬಟನ್‌ನಿಂದ ಉತ್ತರಿಸಲಿ", step2:"2. ಜೀವನ್ ಆರೋಗ್ಯ ಸ್ಕೋರ್, ಆಹಾರ, ಔಷಧಿ ಸಹಾಯ ಮಾಡುತ್ತದೆ", step3:"3. ಕುಟುಂಬ ಎಚ್ಚರಿಕೆ, SOS, ವೈದ್ಯರ ಸಾರಾಂಶ ನೋಡುತ್ತದೆ" },
   th: { tag: "เพื่อนคู่ชีวิตสำหรับพ่อแม่", home:"หน้าแรก", hero: "วันละสองนาที เพื่อชีวิตที่ยืนยาวและสุขภาพดีของพ่อแม่", sub: "Jeevan เช็กอินกับพ่อแม่ด้วยเสียง ดูแลยาให้ปลอดภัย ตรวจน้ำตาลในอาหาร แนะนำกายภาพบำบัดเบา ๆ และแจ้งเตือนครอบครัวหากมีสิ่งผิดปกติ", start: "เริ่มเช็กอินวันนี้", family: "ดูแดชบอร์ดครอบครัว", checkin: "เช็กอินประจำวัน", familyTab: "ครอบครัว", medicine: "ยา", food: "อาหารและน้ำตาล", physio: "กายภาพบำบัด", feeling: "วันนี้รู้สึกอย่างไร?", medQ: "ทานยาแล้วหรือยัง?", sleepQ: "เมื่อคืนนอนหลับดีไหม?", painQ: "วันนี้มีอาการปวดไหม?", yes: "ทานแล้ว ✅", no: "ยังไม่ทาน ❌", good: "ดี 😊", ok: "พอใช้ได้ 😐", bad: "ไม่ค่อยดี 😟", save: "บันทึกเช็กอิน", speak: "🎤 พูด", note: "อยากบอกอะไรครอบครัวไหม? (พิมพ์หรือพูด)", insights:"คะแนนสุขภาพ", demo:"▶ โหมดสาธิตสำหรับกรรมการ", sos:"🆘 SOS ฉุกเฉิน", aiNote:"บันทึกสุขภาพประจำวัน AI", problem:"ปัญหา: พ่อแม่ใช้ชีวิตคนเดียว ปัญหายา อาหาร การนอน และความปวดรู้ช้าเกินไป", solution:"วิธีแก้: Jeevan ถาม 4 คำถามง่าย ๆ ทุกวัน และแจ้งเตือนครอบครัวเมื่อมีสิ่งผิดปกติ", foodScan:"📸 สแกนอาหาร", familyAlert:"🚨 แจ้งเตือนครอบครัว", how:"ทำงานอย่างไร", step1:"1. พ่อแม่ตอบด้วยเสียงหรือปุ่มใหญ่", step2:"2. Jeevan สร้างคะแนนสุขภาพและช่วยเรื่องอาหาร/ยา", step3:"3. ครอบครัวเห็นการแจ้งเตือน SOS และสรุปสำหรับแพทย์" },
 
 };
@@ -93,9 +92,14 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
   const [demoHistory,setDemoHistory]=useState(false);
   const [aiNote,setAiNote]=useState(""); const [sos,setSos]=useState(false); const [copied,setCopied]=useState("");
   const [meal,setMeal]=useState(MEALS[0].name); const [portion,setPortion]=useState("Normal"); const [walk,setWalk]=useState("Yes");
-  const [foodRiskToday,setFoodRiskToday]=useState(""); const [demoStep,setDemoStep]=useState(0);
+  const [foodRiskToday,setFoodRiskToday]=useState(""); const [demoStep,setDemoStep]=useState(0); const [scrolled,setScrolled]=useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 420);
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem("jeevan-lang") as Lang | null; if (savedLang && T[savedLang]) setLang(savedLang);
@@ -119,7 +123,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) { alert("Voice input is not available in this browser. Please type instead — typing works fully."); return; }
     const rec = new SR();
-    rec.lang = lang === "th" ? "th-TH" : lang === "kn" ? "kn-IN" : lang === "hi" ? "hi-IN" : "en-IN";
+    rec.lang = lang === "th" ? "th-TH" : "en-IN";
     rec.onresult = (e: any) => setNote((n) => (n + " " + e.results[0][0].transcript).trim());
     rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
     setListening(true); rec.start();
@@ -198,8 +202,8 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
       <div className="nav"><div className="navin">
         <Link href="/" className="logo" aria-label="Jeevan home">🌿 Jeevan<span>.</span></Link>
         <div className="lang">
-          {(["en", "hi", "kn", "th"] as Lang[]).map((l) => (
-            <button key={l} className={lang === l ? "on" : ""} onClick={() => { setLang(l); try{localStorage.setItem("jeevan-lang", l);}catch{} }}>{l === "en" ? "English" : l === "hi" ? "हिंदी" : l === "kn" ? "ಕನ್ನಡ" : "ไทย"}</button>
+          {(["en", "th"] as Lang[]).map((l) => (
+            <button key={l} className={lang === l ? "on" : ""} onClick={() => { setLang(l); try{localStorage.setItem("jeevan-lang", l);}catch{} }}>{l === "en" ? "English" : "ไทย"}</button>
           ))}
         </div>
       </div></div>
@@ -222,7 +226,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
             <div className="step">{t.step3}</div>
           </div>
           <div className="scorehero"><div className="scorecircle">{todays?score.total:"—"}<small>/100</small></div><div style={{textAlign:"left"}}><b>Longevity Score</b><br/><span className="muted">{todays?"Today: medicine, sleep, pain, mood, movement & food.":"Tap Demo Mode to see score, 7-day trend and AI health note."}</span><br/><button className="btn ghost" style={{padding:"8px 16px",fontSize:17,marginTop:8}} onClick={()=>go("home")}>See Health Score →</button></div></div>
-          <p className="muted">Movement · Nutrition · Sleep · AI companion — 4 languages: English · हिंदी · ಕನ್ನಡ · ไทย</p>
+          <p className="muted">Movement · Nutrition · Sleep · AI companion — English · ไทย</p>
         </section>}
 
         <nav id="app" className="tabs tabs3" aria-label="Jeevan">
@@ -293,6 +297,9 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
         )}
 
         {tab === "home" && (
+          <section className="card"><TabletSystem /></section>
+        )}
+        {tab === "home" && (
           <section className="card"><h2>💊 Medicine Scan & Safety</h2><div className="stepstrip">1 Photo → 2 Name + time → 3 Safety note + reminder</div><p className="muted">Upload a photo of the medicine strip, enter its name, get a simple safety note and a daily reminder.</p>
             <input className="biginput" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setMedPhoto(URL.createObjectURL(f)); }} />
             {medPhoto && <p><img className="preview" src={medPhoto} alt="Medicine strip preview" /></p>}
@@ -327,6 +334,11 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <section className="card"><Physio lang={lang} onDoneCount={(n)=>setDone([n>0,n>1,n>2])} /></section>
         )}
 
+        <nav className={"floatnav" + (scrolled ? " show" : "")} aria-label="Quick navigation">
+          {([["home", "/", "🏠", t.home], ["food", "/food", "📸", "Food"], ["physio", "/physio", "🧘", t.physio]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
+            <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} className={"floatnav-item" + (tab === k ? " on" : "")}><span>{icon}</span>{label}</Link>
+          ))}
+        </nav>
         <footer>Jeevan — Life Companion for Parents · Built at ETHChiangmai & Longevity Hackathon 2026 · Longevity track<br />General wellness guidance only, not medical advice. Always follow your doctor.</footer>
       </main>
     </>

@@ -21,7 +21,7 @@ const THAI: Nutri[] = [
   { name: "Jok (rice porridge)", calories: 250, protein: 12, carbs: 38, fat: 5, fiber: 2, sugar: 2, score: 70, swap: "Add egg and ginger, easy on the stomach." },
   { name: "Thai Milk Tea", calories: 320, protein: 4, carbs: 52, fat: 11, fiber: 0, sugar: 46, score: 12, swap: "Ask 25% sugar or unsweetened tea instead." },
 ];
-const HEAD: Record<string, string> = { en: "📸 Food Scan — photo to nutrition", hi: "📸 फूड स्कैन — फोटो से पोषण", kn: "📸 ಫುಡ್ ಸ್ಕ್ಯಾನ್ — ಫೋಟೋದಿಂದ ಪೋಷಣೆ", th: "📸 สแกนอาหาร — รูปภาพสู่โภชนาการ" };
+const HEAD: Record<string, string> = { en: "📸 Food Scan — photo to nutrition", th: "📸 สแกนอาหาร — รูปภาพสู่โภชนาการ" };
 const scale = (n: Nutri, p: string): Nutri => { const f = p === "Small" ? 0.7 : p === "Large" ? 1.4 : 1; const r = (x: number) => Math.round(x * f); return { ...n, calories: r(n.calories), protein: r(n.protein), carbs: r(n.carbs), fat: r(n.fat), fiber: r(n.fiber), sugar: r(n.sugar) }; };
 const light = (v: number, lo: number, hi: number, invert = false) => { const good = invert ? v >= hi : v <= lo; const bad = invert ? v < lo : v >= hi; return good ? "🟢" : bad ? "🔴" : "🟡"; };
 
