@@ -48,3 +48,10 @@ npm run dev
 - Glucose Spike Predictor — educational estimate, not CGM/medical device
 - Emergency SOS, Doctor Summary (copy/print), streaks & habit calendar
 - Demo Mode for judges: one tap loads Amma, 68, diabetes sample day
+
+## AI provider (OpenRouter / Gemini)
+AI Daily Health Note, medicine safety note and food fallback try, in order:
+1. **OpenRouter** — set in Vercel env: `NEXT_PUBLIC_OPENROUTER_API_KEY` (your key) and `NEXT_PUBLIC_OPENROUTER_MODEL=prime-intellect/intellect-4:free` (Prime Intellect: INTELLECT-4 free). Calls `https://openrouter.ai/api/v1/chat/completions`.
+2. **Gemini** — `NEXT_PUBLIC_GEMINI_API_KEY` if set.
+3. Rule-based fallback — always works, no key required. Never commit a real key to GitHub.
+After adding env vars in Vercel, redeploy.

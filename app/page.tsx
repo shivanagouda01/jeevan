@@ -29,6 +29,20 @@ const EXERCISES = [
 function today() { return new Date().toISOString().slice(0, 10); }
 
 async function gemini(prompt: string): Promise<string | null> {
+  // OpenRouter first (Prime Intellect INTELLECT-4 free), then Gemini, then rule-based fallback in callers.
+  const orKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
+  if (orKey) {
+    try {
+      const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${orKey}`, "HTTP-Referer": "https://jeevan-virid.vercel.app", "X-Title": "Jeevan" },
+        body: JSON.stringify({ model: process.env.NEXT_PUBLIC_OPENROUTER_MODEL || "prime-intellect/intellect-4:free", messages: [{ role: "user", content: prompt }], max_tokens: 300 }),
+      });
+      const j = await r.json();
+      const txt = j?.choices?.[0]?.message?.content;
+      if (txt) return txt;
+    } catch {}
+  }
   const key = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   if (!key) return null;
   try {
