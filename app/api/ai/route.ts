@@ -64,7 +64,7 @@ async function attempt(key: string, model: string, prompt: string, image: string
       "X-Title": "Jeevan",
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(image ? 18000 : 9000),
   });
   const raw = await r.text().catch(() => "");
   let j: any = null;
@@ -104,10 +104,18 @@ export async function POST(req: Request) {
   )] as string[];
 
   const reasons: string[] = [];
-  const deadline = Date.now() + 52000;
+  const deadline = Date.now() + 42000;
 
-  // Pass 1: sequential, one at a time.
-  for (const m of models) {
+  // Pass 1a: race only the 2 fastest models (configured + liquid). Racing
+  // all 6 burned the free per-minute quota; racing 2 is fast and safe.
+  try {
+    return NextResponse.json(await Promise.any(models.slice(0, 2).map((m) => attempt(key, m, prompt, image))));
+  } catch (e: any) {
+    for (const x of (e?.errors || [])) reasons.push(String(x?.message || x));
+    if (reasons.some((r) => /rate limit|429/i.test(r))) await sleep(1600);
+  }
+  // Pass 1b: remaining models sequentially, one at a time.
+  for (const m of models.slice(2)) {
     if (Date.now() > deadline) break;
     try { return NextResponse.json(await attempt(key, m, prompt, image)); }
     catch (e: any) {
@@ -122,7 +130,7 @@ export async function POST(req: Request) {
     await sleep(4000);
     const simple = image ? prompt
       : `Reply in 1-2 short, warm, simple sentences only. No explanation of your thinking. ${prompt.slice(0, 700)}`;
-    for (const m of models.slice(0, 3)) {
+    for (const m of models.slice(0, 2)) {
       if (Date.now() > deadline) break;
       try { return NextResponse.json(await attempt(key, m, simple, image)); }
       catch (e: any) {
