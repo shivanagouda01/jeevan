@@ -4,8 +4,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}input,se
 .nav{position:sticky;top:0;z-index:20;background:rgba(255,248,238,.95);backdrop-filter:blur(8px);border-bottom:1px solid #ead9bf}
 .navin{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .logo{font-size:28px;font-weight:900;color:#0b5d43}.logo span{color:#e07a2f}
-.lang{display:flex;gap:6px}.lang button,.tab{border:2px solid #0b5d43;background:#fff;color:#0b5d43;border-radius:999px;padding:7px 14px;font-weight:800}
-.lang button.on,.tab.on{background:#0b5d43;color:#fff}
+.lang{display:flex;gap:6px}.lang button{border:2px solid #0b5d43;background:#fff;color:#0b5d43;border-radius:999px;padding:7px 14px;font-weight:800}
+.lang button.on{background:#0b5d43;color:#fff}
 .hero{padding:52px 0 28px;text-align:center}
 .badge{display:inline-block;background:#ffe3c2;color:#8a4b12;font-weight:900;border-radius:999px;padding:6px 14px;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
 .hero h1{font-size:clamp(42px,8vw,76px);line-height:1.02;margin:16px 0 10px;color:#0b3d2c}
@@ -15,7 +15,6 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}input,se
 .btn.orange{background:#e07a2f}.btn.ghost{background:#fff;color:#0b5d43;border:2px solid #0b5d43;box-shadow:none}.btn:disabled{opacity:.55;cursor:not-allowed}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:26px 0}
 .stat{background:#fff;border:1px solid #ead9bf;border-radius:20px;padding:18px;text-align:center}.stat b{font-size:30px;color:#0b5d43;display:block}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
 .card{background:#fff;border:1px solid #ead9bf;border-radius:24px;padding:26px;margin:18px 0;box-shadow:0 10px 30px rgba(80,55,20,.07)}
 .card h2{font-size:34px;margin:0 0 6px;color:#0b3d2c}.card h3{font-size:24px;margin:20px 0 8px;color:#0b3d2c}.muted{color:#64766c}
 .q{font-size:25px;font-weight:900;margin:24px 0 10px}
@@ -44,7 +43,7 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .dots{display:flex;gap:8px;flex-wrap:wrap}.dot{width:24px;height:24px;border-radius:50%;background:#ead9bf;display:inline-block}.dot.on{background:#0b5d43}
 .chart{width:100%;height:140px;background:#fff;border-radius:14px;margin:10px 0}
 .printarea{white-space:pre-wrap;background:#fffdf7;border:1px dashed #d9c9a8;border-radius:16px;padding:16px;font-size:16px}
-@media print{.nav,.hero,.tabs,.cta,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}}
+@media print{.nav,.hero,.cta,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}}
 
 /* Judge-clean UI */
 .hero{padding:36px 0 18px}
@@ -56,10 +55,8 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;max-width:960px;margin:0 auto}
 .step{background:#dff3e8;border:2px solid #0b5d43;border-radius:20px;padding:20px;font-size:22px;font-weight:900;color:#0b3d2c;text-align:left}
 .stepstrip{background:#0b5d43;color:#fff;border-radius:14px;padding:12px 16px;font-size:20px;font-weight:900;margin:12px 0}
-.tabs{position:sticky;top:64px;z-index:15;background:rgba(255,248,238,.96);padding:10px;border:1px solid #ead9bf;border-radius:20px}
-.tab{font-size:19px;padding:12px 18px}
 .card{border-radius:28px;padding:30px}
-@media(max-width:640px){.hero{padding-top:24px}.bigcta .btn{min-width:100%;font-size:23px}.tabs{top:104px}.tab{flex:1;font-size:17px;padding:11px 8px}.card{padding:20px}.step{font-size:20px}}
+@media(max-width:640px){.hero{padding-top:24px}.bigcta .btn{min-width:100%;font-size:23px}.card{padding:20px}.step{font-size:20px}}
 
 /* Physio pain map + animated figure */
 .bodymap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
@@ -135,18 +132,12 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .rb-stepdots i.on{background:#ffb703;transform:scale(1.3)}
 @media(max-width:760px){.rb-stepbar{font-size:18px;padding:10px 14px;white-space:normal;text-align:center}}
 
-/* 3 screens only: Home / Food Scan / Physio */
-.tabs3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:860px;margin:18px auto}
-.tabs3 .tab{font-size:clamp(20px,3.5vw,26px);padding:18px 10px;border-radius:20px}
-@media(max-width:640px){.tabs3{grid-template-columns:repeat(3,1fr);gap:7px}.tabs3 .tab{font-size:18px;padding:15px 4px}}
 
 /* route nav links */
-a.tab{text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}
 a.logo{text-decoration:none}
 
-/* Dynamic floating nav: appears after scrolling */
-.floatnav{position:fixed;left:50%;bottom:18px;transform:translate(-50%,120px);z-index:60;display:flex;gap:6px;background:rgba(11,61,44,.96);backdrop-filter:blur(10px);border:2px solid #0b5d43;border-radius:999px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s;max-width:94vw}
-.floatnav.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+/* Dynamic island nav: only navigation, always visible */
+.floatnav{position:fixed;left:50%;bottom:18px;transform:translate(-50%,0);z-index:60;display:flex;gap:6px;background:rgba(11,61,44,.96);backdrop-filter:blur(10px);border:2px solid #0b5d43;border-radius:999px;padding:8px;box-shadow:0 18px 44px rgba(0,0,0,.35);max-width:94vw}
 .floatnav-item{display:flex;align-items:center;gap:7px;color:#dff3e8;font-weight:900;font-size:20px;padding:13px 20px;border-radius:999px;text-decoration:none;white-space:nowrap}
 .floatnav-item span{font-size:24px}
 .floatnav-item.on{background:#fff;color:#0b3d2c;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -163,9 +154,7 @@ a.logo{text-decoration:none}
 .tabletactions{display:flex;gap:8px;flex-wrap:wrap}
 .tabletactions .btn{padding:14px 20px;font-size:21px}
 
-.tabs4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:980px;margin:18px auto}
-.tabs4 .tab{font-size:clamp(18px,3vw,24px);padding:18px 8px;border-radius:20px;text-align:center}
-@media(max-width:640px){.tabs4{grid-template-columns:repeat(2,1fr);gap:7px}.tabs4 .tab{font-size:18px;padding:14px 4px}.floatnav-item{font-size:15px;padding:11px 10px;gap:4px}.floatnav-item span{font-size:19px}}
+@media(max-width:640px){.floatnav-item{font-size:15px;padding:11px 10px;gap:4px}.floatnav-item span{font-size:19px}}
 
 /* judge fix */
 .floatnav{bottom:12px;padding:5px}.floatnav-item{font-size:16px;padding:9px 13px;gap:5px}.floatnav-item span{font-size:19px}

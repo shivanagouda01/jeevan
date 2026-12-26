@@ -92,14 +92,8 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
   const [demoHistory,setDemoHistory]=useState(false);
   const [aiNote,setAiNote]=useState(""); const [sos,setSos]=useState(false); const [copied,setCopied]=useState("");
   const [meal,setMeal]=useState(MEALS[0].name); const [portion,setPortion]=useState("Normal"); const [walk,setWalk]=useState("Yes");
-  const [foodRiskToday,setFoodRiskToday]=useState(""); const [demoStep,setDemoStep]=useState(0); const [scrolled,setScrolled]=useState(false);
+  const [foodRiskToday,setFoodRiskToday]=useState(""); const [demoStep,setDemoStep]=useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 420);
-    onScroll(); window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem("jeevan-lang") as Lang | null; if (savedLang && T[savedLang]) setLang(savedLang);
@@ -229,11 +223,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <p className="muted">Movement · Nutrition · Sleep · AI companion — English · ไทย</p>
         </section>}
 
-        <nav id="app" className="tabs tabs4" aria-label="Jeevan">
-          {([["home", "/", "🏠 "+t.home], ["food", "/food", "📸 "+t.foodScan.replace("📸 ","")], ["physio", "/physio", "🧘 "+t.physio], ["tablets", "/tablets", "💊 "+t.tablets]] as [Tab, string, string][]).map(([k, href, label]) => (
-            <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} className={"tab" + (tab === k ? " on" : "")}>{label}</Link>
-          ))}
-        </nav>
+        <div id="app"></div>
 
         {alertMsg && <div className="alert">🚨 Family Alert: {missed ? "Today's check-in was missed. Please call Amma/Appa now." : todays?.medicine === "No" ? "Medicine was NOT taken today. Please remind them." : "High pain reported today. Please check on them."}</div>}
 
@@ -336,7 +326,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <section className="card"><TabletSystem lang={lang} /></section>
         )}
 
-        <nav className={"floatnav" + (scrolled ? " show" : "")} aria-label="Quick navigation">
+        <nav className="floatnav" aria-label="Jeevan navigation">
           {([["home", "/", "🏠", t.home], ["food", "/food", "📸", "Food"], ["physio", "/physio", "🧘", t.physio], ["tablets", "/tablets", "💊", t.tablets]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
             <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} className={"floatnav-item" + (tab === k ? " on" : "")}><span>{icon}</span>{label}</Link>
           ))}
