@@ -141,7 +141,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
       <div className="physio-stage">
         <Body3D loc={loc} anim={plan[sel].anim} playing={playing} onPick={pick} />
         <div className="physio-side">
-          <p className="muted" style={{marginTop:0}}>Tap the <b>red pain area</b> on the 3D body, or tap a button:</p>
+          <p className="muted" style={{marginTop:0}}>Tap the <b>red pain area</b> on the real body, or tap a button:</p>
           <div className="choices">
             {LOCS.map((l) => (
               <button key={l.id} type="button" className={"choice" + (loc === l.id ? " on" : "")} onClick={() => pick(l.id)}>
@@ -151,7 +151,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
           </div>
           <div className="nowbox">
             <b>▶ Now showing: {plan[sel].name}</b>
-            <span>Watch the 3D body move, then copy slowly.</span>
+            <span>Watch the arrow on the real body, then copy slowly.</span>
             <button type="button" className="btn orange" onClick={() => setPlaying(!playing)}>
               {playing ? "⏸ Pause movement" : "▶ Play movement"}
             </button>
@@ -177,7 +177,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
         {plan.map((ex, i) => (
           <div key={ex.name} className={"note excard" + (sel === i ? " sel" : "")} style={{ margin: 0 }} onClick={() => { setSel(i); setPlaying(true); }}>
             <h3 style={{ marginTop: 0 }}>{i + 1}. {ex.name}</h3>
-            {sel === i ? <div className="ok" style={{margin:"8px 0"}}>▶ Playing on 3D body above</div> : <button type="button" className="btn ghost" style={{width:"100%"}} onClick={() => { setSel(i); setPlaying(true); }}>▶ Show on 3D body</button>}
+            {sel === i ? <div className="ok" style={{margin:"8px 0"}}>▶ Playing on real body above</div> : <button type="button" className="btn ghost" style={{width:"100%"}} onClick={() => { setSel(i); setPlaying(true); }}>▶ Show on real body</button>}
             <ol className="list">{ex.steps.map((s) => <li key={s}>{s}</li>)}</ol>
             <p><span className="pill">🔁 {ex.reps}</span> <span className="pill">⏱ {ex.secs}s</span></p>
             {timer === i ? (
