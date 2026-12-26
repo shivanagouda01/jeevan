@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import FoodScan from "./food-scan";
+import Physio from "./physio";
 
 type Lang = "en" | "hi" | "kn" | "th";
 type Tab = "checkin" | "insights" | "family" | "medicine" | "food" | "physio";
@@ -318,15 +319,7 @@ export default function Home() {
         )}
 
         {tab === "physio" && (
-          <section className="card"><h2>🧘 Gentle Physio for Parents</h2><div className="stepstrip">1 Start timer → 2 Move slowly → 3 Tick Done</div><p className="muted">Three safe daily exercises. Stop if there is sharp pain. Hold support for balance.</p>
-            <div className="grid">{EXERCISES.map((ex, i) => (
-              <div key={ex.name} className="note" style={{ margin: 0 }}><h3 style={{ marginTop: 0 }}>{i + 1}. {ex.name}</h3><p>{ex.desc}</p>
-                {timer === i ? <><div className="timer">{seconds}s</div><button className="btn orange" onClick={() => { stopTimer(); setTimer(null); }}>Stop</button></>
-                  : <button className="btn" onClick={() => startTimer(i)}>▶ Start {ex.secs}s timer</button>}
-                <label className="check"><input type="checkbox" checked={!!done[i]} onChange={() => toggleDone(i)} /> Done today</label>
-              </div>))}</div>
-            {done.every(Boolean) && <div className="ok">🎉 All 3 exercises done today. Movement is medicine!</div>}
-          </section>
+          <section className="card"><Physio lang={lang} onDoneCount={(n)=>setDone([n>0,n>1,n>2])} /></section>
         )}
 
         <footer>Jeevan — Life Companion for Parents · Built at ETHChiangmai & Longevity Hackathon 2026 · Longevity track<br />General wellness guidance only, not medical advice. Always follow your doctor.</footer>

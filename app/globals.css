@@ -60,3 +60,33 @@ footer{text-align:center;color:#64766c;padding:30px 0}
 .tab{font-size:19px;padding:12px 18px}
 .card{border-radius:28px;padding:30px}
 @media(max-width:640px){.hero{padding-top:24px}.bigcta .btn{min-width:100%;font-size:23px}.tabs{top:104px}.tab{flex:1;font-size:17px;padding:11px 8px}.card{padding:20px}.step{font-size:20px}}
+
+/* Physio pain map + animated figure */
+.bodymap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bodyfig{display:flex;flex-direction:column;align-items:center;font-size:44px;line-height:1;color:#0b5d43;background:#dff3e8;border:2px solid #0b5d43;border-radius:24px;padding:18px 26px}
+.bf-head{color:#e07a2f}.bf-torso{font-size:64px}.bf-legs{font-size:40px}
+.painslider{width:100%;height:44px;accent-color:#c62828}
+.physiofig{width:100%;max-width:240px;height:auto;display:block;margin:6px auto;background:#fff;border:1px solid #ead9bf;border-radius:18px}
+.fig-body,.fig-head,.fig-arm-l,.fig-arm-r,.fig-leg-l,.fig-leg-r{transform-box:fill-box}
+.fig-head{transform-origin:50% 90%}.fig-arm-l{transform-origin:100% 0%}.fig-arm-r{transform-origin:0% 0%}
+.fig-leg-l,.fig-leg-r{transform-origin:50% 0%}.fig-body{transform-origin:50% 60%}
+.fig-neck .fig-head{animation:necktilt 2.4s ease-in-out infinite}
+@keyframes necktilt{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+.fig-arm .fig-arm-l{animation:armraise 2.4s ease-in-out infinite}
+.fig-arm .fig-arm-r{animation:armraise 2.4s ease-in-out infinite reverse}
+@keyframes armraise{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-55deg)}}
+.fig-sit{animation:sitstand 2.6s ease-in-out infinite}
+@keyframes sitstand{0%,100%{transform:translateY(16px)}50%{transform:translateY(0)}}
+.fig-heel{animation:heelraise 2s ease-in-out infinite}
+@keyframes heelraise{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.fig-leg .fig-leg-r{animation:legraise 2.4s ease-in-out infinite}
+@keyframes legraise{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-38deg)}}
+.fig-twist{animation:twist 2.8s ease-in-out infinite}
+@keyframes twist{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.fig-circle .fig-arm-l{animation:circ 2s linear infinite}
+.fig-circle .fig-arm-r{animation:circ 2s linear infinite reverse}
+@keyframes circ{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.fig-march .fig-leg-l{animation:march 1.2s ease-in-out infinite}
+.fig-march .fig-leg-r{animation:march 1.2s ease-in-out infinite reverse}
+@keyframes march{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-30deg)}}
+@media(prefers-reduced-motion:reduce){.physiofig *{animation:none!important}}
