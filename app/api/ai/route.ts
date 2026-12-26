@@ -3,36 +3,58 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-// Free OpenRouter models (verified against https://openrouter.ai/api/v1/models).
-// The old single model (prime-intellect/intellect-4:free) was failing live,
-// so we race several free models and take the first real reply.
+// IMPORTANT: do not race free models in parallel. Six simultaneous calls burn
+// OpenRouter's free-models-per-minute quota and then every model fails with
+// rate-limit / provider errors (observed live 2026-12-27). Try ONE model at
+// a time, stop at the first real reply, and retry once with a simpler prompt.
 const TEXT_MODELS = [
+  "liquid/lfm-3-1.7b:free",
   "openrouter/free",
   "google/gemma-4-26b-a4b-it:free",
-  "liquid/lfm-3-1.7b:free",
-  "z-ai/glm-5.3:free",
   "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-31b-it:free",
+  "z-ai/glm-5.3:free",
 ];
 const VISION_MODELS = [
   "google/gemma-4-26b-a4b-it:free",
   "nvidia/nemotron-3.5-super-vl:free",
-  "particle-ai/particle-1:free",
   "openrouter/free",
+  "particle-ai/particle-1:free",
   "google/gemma-4-31b-it:free",
 ];
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 function textOf(j: any): string {
-  const c = j?.choices?.[0]?.message?.content;
-  if (typeof c === "string") return c.trim();
-  if (Array.isArray(c)) return c.map((p: any) => p?.text || "").join("").trim();
+  const m = j?.choices?.[0]?.message;
+  const c = m?.content;
+  if (typeof c === "string" && c.trim()) return c.trim();
+  if (Array.isArray(c)) {
+    const t = c.map((p: any) => p?.text || p?.content || "").join("").trim();
+    if (t) return t;
+  }
+  if (typeof m?.refusal === "string" && m.refusal.trim()) return m.refusal.trim();
+  // Some free models put the visible answer in reasoning_content when content
+  // is empty. Only use it if it is short and sentence-like, never a long chain.
+  const r = typeof m?.reasoning_content === "string" ? m.reasoning_content.trim()
+    : typeof m?.reasoning === "string" ? m.reasoning.trim() : "";
+  if (r && r.length <= 420 && !/^(we need|the user|i need|let'?s think|first,)/i.test(r)) return r;
   return "";
 }
 
-async function attempt(key: string, model: string, prompt: string, image: string) {
+async function attempt(key: string, model: string, prompt: string, image: string, withReasoningParam = true): Promise<{ text: string; model: string }> {
   const content: any = image
     ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: image } }]
     : prompt;
+  const body: any = {
+    model,
+    messages: [{ role: "user", content }],
+    // 350 was too small: reasoning models spent it all thinking and returned
+    // HTTP 200 with empty content. 900 leaves room for the visible answer.
+    max_tokens: image ? 800 : 900,
+    temperature: 0.6,
+  };
+  if (withReasoningParam) body.reasoning = { effort: "low", exclude: true };
   const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -41,14 +63,24 @@ async function attempt(key: string, model: string, prompt: string, image: string
       "HTTP-Referer": "https://jeevan-virid.vercel.app",
       "X-Title": "Jeevan",
     },
-    body: JSON.stringify({ model, messages: [{ role: "user", content }], max_tokens: 350, temperature: 0.7 }),
-    signal: AbortSignal.timeout(25000),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20000),
   });
-  const j = await r.json().catch(() => null);
+  const raw = await r.text().catch(() => "");
+  let j: any = null;
+  try { j = JSON.parse(raw); } catch {}
   const text = textOf(j);
   if (r.ok && text) return { text, model: j?.model || model };
-  const detail = j?.error?.message || j?.error || `HTTP ${r.status}`;
-  throw new Error(`${model}: ${String(detail).slice(0, 160)}`);
+  // Provider rejects the reasoning param -> retry same model without it.
+  if (withReasoningParam && (r.status === 400 || r.status === 422)) {
+    return attempt(key, model, prompt, image, false);
+  }
+  const choice = j?.choices?.[0];
+  const detail = j?.error?.message || (typeof j?.error === "string" ? j.error : "")
+    || (r.ok
+      ? `HTTP 200 empty content finish=${choice?.finish_reason || "?"} native=${choice?.native_finish_reason || "?"} completion_tokens=${j?.usage?.completion_tokens ?? "?"} has_reasoning=${Boolean(choice?.message?.reasoning_content || choice?.message?.reasoning)}`
+      : `HTTP ${r.status} ${raw.slice(0, 120)}`);
+  throw new Error(`${model}: ${String(detail).replace(/\s+/g, " ").slice(0, 180)}`);
 }
 
 export async function POST(req: Request) {
@@ -64,17 +96,42 @@ export async function POST(req: Request) {
 
   const configured = process.env.OPENROUTER_MODEL || process.env.NEXT_PUBLIC_OPENROUTER_MODEL || "";
   const visionConfigured = process.env.OPENROUTER_VISION_MODEL || "";
+  // Configured model first: it was the one actually answering live.
   const models = [...new Set(
     image
       ? [visionConfigured, ...VISION_MODELS].filter(Boolean)
-      : [...TEXT_MODELS, configured].filter(Boolean)
+      : [configured, ...TEXT_MODELS].filter(Boolean)
   )] as string[];
 
-  try {
-    const result = await Promise.any(models.map((m) => attempt(key, m, prompt, image)));
-    return NextResponse.json(result);
-  } catch (e: any) {
-    const reasons = (e?.errors || []).map((x: any) => String(x?.message || x)).slice(0, 6);
-    return NextResponse.json({ error: "All free OpenRouter models failed", reasons }, { status: 502 });
+  const reasons: string[] = [];
+  const deadline = Date.now() + 52000;
+
+  // Pass 1: sequential, one at a time.
+  for (const m of models) {
+    if (Date.now() > deadline) break;
+    try { return NextResponse.json(await attempt(key, m, prompt, image)); }
+    catch (e: any) {
+      const msg = String(e?.message || e);
+      reasons.push(msg);
+      if (/rate limit|429/i.test(msg)) await sleep(1600);
+    }
   }
+
+  // Pass 2: wait out the per-minute window, retry best models, simpler prompt.
+  if (Date.now() < deadline - 6000) {
+    await sleep(4000);
+    const simple = image ? prompt
+      : `Reply in 1-2 short, warm, simple sentences only. No explanation of your thinking. ${prompt.slice(0, 700)}`;
+    for (const m of models.slice(0, 3)) {
+      if (Date.now() > deadline) break;
+      try { return NextResponse.json(await attempt(key, m, simple, image)); }
+      catch (e: any) {
+        const msg = String(e?.message || e);
+        reasons.push("retry " + msg);
+        if (/rate limit|429/i.test(msg)) await sleep(2000);
+      }
+    }
+  }
+
+  return NextResponse.json({ error: "All free OpenRouter models failed", reasons: reasons.slice(0, 9) }, { status: 502 });
 }
