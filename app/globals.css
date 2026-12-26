@@ -162,3 +162,7 @@ a.logo{text-decoration:none}
 .tableticon{font-size:42px}
 .tabletactions{display:flex;gap:8px;flex-wrap:wrap}
 .tabletactions .btn{padding:14px 20px;font-size:21px}
+
+.tabs4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:980px;margin:18px auto}
+.tabs4 .tab{font-size:clamp(18px,3vw,24px);padding:18px 8px;border-radius:20px;text-align:center}
+@media(max-width:640px){.tabs4{grid-template-columns:repeat(2,1fr);gap:7px}.tabs4 .tab{font-size:18px;padding:14px 4px}.floatnav-item{font-size:15px;padding:11px 10px;gap:4px}.floatnav-item span{font-size:19px}}

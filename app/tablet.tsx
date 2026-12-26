@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 type Slot = "Morning" | "Afternoon" | "Night";
 type Tablet = { id: string; name: string; dose: string; time: string; slot: Slot };
@@ -113,6 +114,40 @@ export default function TabletSystem() {
       </div>
       {msg && <div className="ok">{msg}</div>}
       <p className="muted">Prototype reminder in this browser. Production: phone notification + WhatsApp family alert. Always follow doctor prescription.</p>
+    </div>
+  );
+}
+
+export function TabletSummary({ lang = "en" }: { lang?: string }) {
+  const [tablets, setTablets] = useState<Tablet[]>([]);
+  const [taken, setTaken] = useState<TakenMap>({});
+  useEffect(() => {
+    try {
+      setTablets(JSON.parse(localStorage.getItem("jeevan-tablets") || "[]"));
+      setTaken(JSON.parse(localStorage.getItem("jeevan-tablet-taken") || "{}"));
+    } catch {}
+  }, []);
+  const todayTaken = taken[today()] || [];
+  const done = todayTaken.filter(id => tablets.some(t => t.id === id)).length;
+  const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+  const missed = tablets.filter(t => { const [h, m] = t.time.split(":").map(Number); return nowMins > h * 60 + m + 60 && !todayTaken.includes(t.id); });
+  const next = tablets.find(t => !todayTaken.includes(t.id));
+  const th = lang === "th";
+  return (
+    <div>
+      <h2>💊 {th ? "ยาเม็ดวันนี้" : "Tablets today"}</h2>
+      <div className="stepstrip">{th ? "1 ดูยา → 2 ทานยา → 3 กด Taken ✓" : "1 See tablet → 2 Take it → 3 Tap Taken ✓"}</div>
+      {tablets.length === 0
+        ? <p className="muted">{th ? "ยังไม่มียาเม็ด เพิ่มยาเช้า บ่าย เย็น" : "No tablets yet. Add morning, afternoon and night tablets."}</p>
+        : <div className="stats">
+            <div className="stat"><b>{done}/{tablets.length}</b>{th ? "ทานวันนี้" : "taken today"}</div>
+            <div className="stat"><b>{missed.length}</b>{th ? "พลาดตอนนี้" : "missed now"}</div>
+            <div className="stat"><b>{next ? next.time : "✅"}</b>{next ? (th ? "ยาถัดไป: " : "next: ") + next.name : (th ? "ครบแล้ว" : "all done")}</div>
+          </div>}
+      {missed.length > 0 && <div className="alert">🚨 {th ? "พลาดยา แจ้งครอบครัว: " : "Missed tablet alert for family: "}{missed.map(t => t.name).join(", ")}</div>}
+      <div className="cta" style={{ justifyContent: "flex-start" }}>
+        <Link href="/tablets" className="btn orange" style={{ textDecoration: "none" }}>💊 {th ? "เปิดหน้ายาเม็ด →" : "Open Tablets →"}</Link>
+      </div>
     </div>
   );
 }
