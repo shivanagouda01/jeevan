@@ -83,6 +83,29 @@ async function attempt(key: string, model: string, prompt: string, image: string
   throw new Error(`${model}: ${String(detail).replace(/\s+/g, " ").slice(0, 180)}`);
 }
 
+async function geminiAttempt(prompt: string, image: string) {
+  const gk = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+  if (!gk) throw new Error("gemini: no GEMINI_API_KEY in Vercel");
+  const parts: any[] = [{ text: prompt }];
+  if (image) {
+    const m = image.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.*)$/);
+    if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+  }
+  for (const model of ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": gk },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: 500, temperature: 0.6 } }),
+      signal: AbortSignal.timeout(15000),
+    });
+    const j: any = await r.json().catch(() => null);
+    const text = (j?.candidates?.[0]?.content?.parts || []).map((x: any) => x?.text || "").join("").trim();
+    if (r.ok && text) return { text, model: "google/" + model };
+    if (r.status !== 404) throw new Error(`gemini/${model}: HTTP ${r.status} ${String(j?.error?.message || "").slice(0, 120)}`);
+  }
+  throw new Error("gemini: no model available");
+}
+
 export async function POST(req: Request) {
   const key = process.env.OPENROUTER_API_KEY || process.env.NEXT_PUBLIC_OPENROUTER_API_KEY;
   if (!key) return NextResponse.json({ error: "OPENROUTER_API_KEY is not set in Vercel" }, { status: 501 });
@@ -121,8 +144,17 @@ export async function POST(req: Request) {
     catch (e: any) {
       const msg = String(e?.message || e);
       reasons.push(msg);
+      if (/free-models-per-day/i.test(msg)) break;
       if (/rate limit|429/i.test(msg)) await sleep(1600);
     }
+  }
+
+  // Daily free quota exhausted: Gemini if key exists, else fail fast so the
+  // call uses its caring script in ~2s instead of hanging ~19s.
+  if (reasons.some((r) => /free-models-per-day/i.test(r))) {
+    try { return NextResponse.json(await geminiAttempt(prompt, image)); }
+    catch (e: any) { reasons.push(String(e?.message || e)); }
+    return NextResponse.json({ error: "OpenRouter free daily limit finished for today (resets midnight UTC). Add GEMINI_API_KEY in Vercel or 10 credits in OpenRouter.", reasons: reasons.slice(0, 4) }, { status: 502 });
   }
 
   // Pass 2: wait out the per-minute window, retry best models, simpler prompt.
@@ -141,5 +173,7 @@ export async function POST(req: Request) {
     }
   }
 
+  try { return NextResponse.json(await geminiAttempt(prompt, image)); }
+  catch (e: any) { reasons.push(String(e?.message || e)); }
   return NextResponse.json({ error: "All free OpenRouter models failed", reasons: reasons.slice(0, 9) }, { status: 502 });
 }
