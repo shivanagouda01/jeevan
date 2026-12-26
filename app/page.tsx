@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import FoodScan from "./food-scan";
 
 type Lang = "en" | "hi" | "kn" | "th";
 type Tab = "checkin" | "insights" | "family" | "medicine" | "food" | "physio";
@@ -304,6 +305,7 @@ export default function Home() {
             <input className="biginput" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. gulab jamun, white rice, ragi, dal…" onKeyDown={(e) => e.key === "Enter" && checkFood()} />
             <div className="cta" style={{ justifyContent: "flex-start" }}><button className="btn" onClick={checkFood}>Check sugar risk</button></div>
             <div className="choices">{["Gulab jamun", "White rice", "Ragi", "Dal", "Banana", "Mysore pak"].map((f) => <button key={f} className="choice" onClick={() => setFood(f)}>{f}</button>)}</div>
+            <FoodScan lang={lang} />
             <h3>📉 Glucose Spike Predictor</h3><p className="muted">Educational estimate only — not a medical device, not CGM. Inspired by OpenGlucose: what happens before the spike?</p>
             <div className="grid"><div><div className="q">Meal</div><select className="biginput" value={meal} onChange={e=>setMeal(e.target.value)}>{MEALS.map(m=><option key={m.name}>{m.name}</option>)}</select></div>
             <div><div className="q">Portion</div><div className="choices">{["Small","Normal","Large"].map(x=><Choice key={x} value={x} current={portion} set={setPortion} label={x}/>)}</div></div>
