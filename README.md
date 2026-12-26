@@ -41,3 +41,10 @@ npm run dev
 - Food/sugar check: rule-based Indian food ratings + healthier swaps
 - Physio: 3 exercises with timers and done checkboxes
 - Language toggle: English / Hindi / Kannada / Thai (ไทย)
+
+## V2 — Judge upgrade
+- Longevity Risk Score 0-100 with breakdown + 7-day trend (demo history clearly labeled)
+- AI Daily Health Note (Gemini if key set, rule-based fallback)
+- Glucose Spike Predictor — educational estimate, not CGM/medical device
+- Emergency SOS, Doctor Summary (copy/print), streaks & habit calendar
+- Demo Mode for judges: one tap loads Amma, 68, diabetes sample day

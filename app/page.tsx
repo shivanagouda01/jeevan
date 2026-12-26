@@ -2,15 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 
 type Lang = "en" | "hi" | "kn" | "th";
-type Tab = "checkin" | "family" | "medicine" | "food" | "physio";
+type Tab = "checkin" | "insights" | "family" | "medicine" | "food" | "physio";
 type CheckIn = { date: string; feeling: string; medicine: string; sleep: string; pain: string; note: string; at: string };
 type Reminder = { name: string; time: string };
 
 const T: Record<Lang, Record<string, string>> = {
-  en: { tag: "Life Companion for Parents", hero: "Two minutes a day. A longer, healthier life for Amma and Appa.", sub: "Jeevan checks in with parents by voice, keeps medicines safe, watches sugar in food, guides gentle physio — and alerts the family if something is wrong.", start: "Start today's check-in", family: "See family dashboard", checkin: "Daily Check-in", familyTab: "Family", medicine: "Medicine", food: "Food & Sugar", physio: "Physio", feeling: "How are you feeling today?", medQ: "Did you take your medicine?", sleepQ: "How did you sleep last night?", painQ: "Any pain today?", yes: "Yes ✅", no: "No ❌", good: "Good 😊", ok: "Okay 😐", bad: "Not good 😟", save: "Save check-in", speak: "🎤 Speak", note: "Anything to tell your family? (type or speak)" },
-  hi: { tag: "माता-पिता के लिए जीवन साथी", hero: "रोज़ दो मिनट। अम्मा-अप्पा के लिए लंबा, स्वस्थ जीवन।", sub: "जीवन आवाज़ से माता-पिता की ख़बर लेता है, दवाई सुरक्षित रखता है, खाने में चीनी देखता है, हल्की फिज़ियो कराता है — और कुछ ग़लत हो तो परिवार को अलर्ट भेजता है।", start: "आज का चेक-इन शुरू करें", family: "परिवार डैशबोर्ड देखें", checkin: "रोज़ का चेक-इन", familyTab: "परिवार", medicine: "दवाई", food: "खाना और चीनी", physio: "फिज़ियो", feeling: "आज आप कैसा महसूस कर रहे हैं?", medQ: "क्या आपने दवाई ली?", sleepQ: "कल रात नींद कैसी रही?", painQ: "आज कोई दर्द है?", yes: "हाँ ✅", no: "नहीं ❌", good: "अच्छा 😊", ok: "ठीक है 😐", bad: "अच्छा नहीं 😟", save: "चेक-इन सेव करें", speak: "🎤 बोलें", note: "परिवार को कुछ बताना है? (लिखें या बोलें)" },
-  kn: { tag: "ಪೋಷಕರಿಗೆ ಜೀವನ ಸಂಗಾತಿ", hero: "ದಿನಕ್ಕೆ ಎರಡು ನಿಮಿಷ. ಅಮ್ಮ-ಅಪ್ಪನಿಗೆ ದೀರ್ಘ, ಆರೋಗ್ಯಕರ ಜೀವನ.", sub: "ಜೀವನ್ ಧ್ವನಿಯಿಂದ ಪೋಷಕರ ಆರೋಗ್ಯ ಕೇಳುತ್ತದೆ, ಔಷಧಿ ಸುರಕ್ಷಿತವಾಗಿಡುತ್ತದೆ, ಆಹಾರದಲ್ಲಿ ಸಕ್ಕರೆ ನೋಡುತ್ತದೆ, ಸೌಮ್ಯ ಫಿಸಿಯೋ ಮಾಡಿಸುತ್ತದೆ — ಏನಾದರೂ ತಪ್ಪಾದರೆ ಕುಟುಂಬಕ್ಕೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸುತ್ತದೆ.", start: "ಇಂದಿನ ಚೆಕ್-ಇನ್ ಶುರು ಮಾಡಿ", family: "ಕುಟುಂಬ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನೋಡಿ", checkin: "ದೈನಂದಿನ ಚೆಕ್-ಇನ್", familyTab: "ಕುಟುಂಬ", medicine: "ಔಷಧಿ", food: "ಆಹಾರ ಮತ್ತು ಸಕ್ಕರೆ", physio: "ಫಿಸಿಯೋ", feeling: "ಇಂದು ನೀವು ಹೇಗೆ ಅನುಭವಿಸುತ್ತಿದ್ದೀರಿ?", medQ: "ನೀವು ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರಾ?", sleepQ: "ನಿನ್ನೆ ರಾತ್ರಿ ನಿದ್ರೆ ಹೇಗಿತ್ತು?", painQ: "ಇಂದು ನೋವು ಇದೆಯಾ?", yes: "ಹೌದು ✅", no: "ಇಲ್ಲ ❌", good: "ಚೆನ್ನಾಗಿದೆ 😊", ok: "ಸರಿ ಇದೆ 😐", bad: "ಚೆನ್ನಾಗಿಲ್ಲ 😟", save: "ಚೆಕ್-ಇನ್ ಉಳಿಸಿ", speak: "🎤 ಮಾತನಾಡಿ", note: "ಕುಟುಂಬಕ್ಕೆ ಏನಾದರೂ ಹೇಳಬೇಕಾ? (ಬರೆಯಿರಿ ಅಥವಾ ಮಾತನಾಡಿ)" },
-  th: { tag: "เพื่อนคู่ชีวิตสำหรับพ่อแม่", hero: "วันละสองนาที เพื่อชีวิตที่ยืนยาวและสุขภาพดีของพ่อแม่", sub: "Jeevan เช็กอินกับพ่อแม่ด้วยเสียง ดูแลยาให้ปลอดภัย ตรวจน้ำตาลในอาหาร แนะนำกายภาพบำบัดเบา ๆ และแจ้งเตือนครอบครัวหากมีสิ่งผิดปกติ", start: "เริ่มเช็กอินวันนี้", family: "ดูแดชบอร์ดครอบครัว", checkin: "เช็กอินประจำวัน", familyTab: "ครอบครัว", medicine: "ยา", food: "อาหารและน้ำตาล", physio: "กายภาพบำบัด", feeling: "วันนี้รู้สึกอย่างไร?", medQ: "ทานยาแล้วหรือยัง?", sleepQ: "เมื่อคืนนอนหลับดีไหม?", painQ: "วันนี้มีอาการปวดไหม?", yes: "ทานแล้ว ✅", no: "ยังไม่ทาน ❌", good: "ดี 😊", ok: "พอใช้ได้ 😐", bad: "ไม่ค่อยดี 😟", save: "บันทึกเช็กอิน", speak: "🎤 พูด", note: "อยากบอกอะไรครอบครัวไหม? (พิมพ์หรือพูด)" },
+  en: { tag: "Life Companion for Parents", hero: "Two minutes a day. A longer, healthier life for Amma and Appa.", sub: "Jeevan checks in with parents by voice, keeps medicines safe, watches sugar in food, guides gentle physio — and alerts the family if something is wrong.", start: "Start today's check-in", family: "See family dashboard", checkin: "Daily Check-in", familyTab: "Family", medicine: "Medicine", food: "Food & Sugar", physio: "Physio", feeling: "How are you feeling today?", medQ: "Did you take your medicine?", sleepQ: "How did you sleep last night?", painQ: "Any pain today?", yes: "Yes ✅", no: "No ❌", good: "Good 😊", ok: "Okay 😐", bad: "Not good 😟", save: "Save check-in", speak: "🎤 Speak", note: "Anything to tell your family? (type or speak)", insights:"Health Score", demo:"▶ Demo Mode for Judges", sos:"🆘 Emergency SOS", aiNote:"AI Daily Health Note" },
+  hi: { tag: "माता-पिता के लिए जीवन साथी", hero: "रोज़ दो मिनट। अम्मा-अप्पा के लिए लंबा, स्वस्थ जीवन।", sub: "जीवन आवाज़ से माता-पिता की ख़बर लेता है, दवाई सुरक्षित रखता है, खाने में चीनी देखता है, हल्की फिज़ियो कराता है — और कुछ ग़लत हो तो परिवार को अलर्ट भेजता है।", start: "आज का चेक-इन शुरू करें", family: "परिवार डैशबोर्ड देखें", checkin: "रोज़ का चेक-इन", familyTab: "परिवार", medicine: "दवाई", food: "खाना और चीनी", physio: "फिज़ियो", feeling: "आज आप कैसा महसूस कर रहे हैं?", medQ: "क्या आपने दवाई ली?", sleepQ: "कल रात नींद कैसी रही?", painQ: "आज कोई दर्द है?", yes: "हाँ ✅", no: "नहीं ❌", good: "अच्छा 😊", ok: "ठीक है 😐", bad: "अच्छा नहीं 😟", save: "चेक-इन सेव करें", speak: "🎤 बोलें", note: "परिवार को कुछ बताना है? (लिखें या बोलें)", insights:"स्वास्थ्य स्कोर", demo:"▶ जजों के लिए डेमो", sos:"🆘 आपातकालीन SOS", aiNote:"AI दैनिक स्वास्थ्य नोट" },
+  kn: { tag: "ಪೋಷಕರಿಗೆ ಜೀವನ ಸಂಗಾತಿ", hero: "ದಿನಕ್ಕೆ ಎರಡು ನಿಮಿಷ. ಅಮ್ಮ-ಅಪ್ಪನಿಗೆ ದೀರ್ಘ, ಆರೋಗ್ಯಕರ ಜೀವನ.", sub: "ಜೀವನ್ ಧ್ವನಿಯಿಂದ ಪೋಷಕರ ಆರೋಗ್ಯ ಕೇಳುತ್ತದೆ, ಔಷಧಿ ಸುರಕ್ಷಿತವಾಗಿಡುತ್ತದೆ, ಆಹಾರದಲ್ಲಿ ಸಕ್ಕರೆ ನೋಡುತ್ತದೆ, ಸೌಮ್ಯ ಫಿಸಿಯೋ ಮಾಡಿಸುತ್ತದೆ — ಏನಾದರೂ ತಪ್ಪಾದರೆ ಕುಟುಂಬಕ್ಕೆ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸುತ್ತದೆ.", start: "ಇಂದಿನ ಚೆಕ್-ಇನ್ ಶುರು ಮಾಡಿ", family: "ಕುಟುಂಬ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನೋಡಿ", checkin: "ದೈನಂದಿನ ಚೆಕ್-ಇನ್", familyTab: "ಕುಟುಂಬ", medicine: "ಔಷಧಿ", food: "ಆಹಾರ ಮತ್ತು ಸಕ್ಕರೆ", physio: "ಫಿಸಿಯೋ", feeling: "ಇಂದು ನೀವು ಹೇಗೆ ಅನುಭವಿಸುತ್ತಿದ್ದೀರಿ?", medQ: "ನೀವು ಔಷಧಿ ತೆಗೆದುಕೊಂಡಿರಾ?", sleepQ: "ನಿನ್ನೆ ರಾತ್ರಿ ನಿದ್ರೆ ಹೇಗಿತ್ತು?", painQ: "ಇಂದು ನೋವು ಇದೆಯಾ?", yes: "ಹೌದು ✅", no: "ಇಲ್ಲ ❌", good: "ಚೆನ್ನಾಗಿದೆ 😊", ok: "ಸರಿ ಇದೆ 😐", bad: "ಚೆನ್ನಾಗಿಲ್ಲ 😟", save: "ಚೆಕ್-ಇನ್ ಉಳಿಸಿ", speak: "🎤 ಮಾತನಾಡಿ", note: "ಕುಟುಂಬಕ್ಕೆ ಏನಾದರೂ ಹೇಳಬೇಕಾ? (ಬರೆಯಿರಿ ಅಥವಾ ಮಾತನಾಡಿ)", insights:"ಆರೋಗ್ಯ ಸ್ಕೋರ್", demo:"▶ ತೀರ್ಪುಗಾರರ ಡೆಮೋ", sos:"🆘 ತುರ್ತು SOS", aiNote:"AI ದೈನಂದಿನ ಆರೋಗ್ಯ ಟಿಪ್ಪಣಿ" },
+  th: { tag: "เพื่อนคู่ชีวิตสำหรับพ่อแม่", hero: "วันละสองนาที เพื่อชีวิตที่ยืนยาวและสุขภาพดีของพ่อแม่", sub: "Jeevan เช็กอินกับพ่อแม่ด้วยเสียง ดูแลยาให้ปลอดภัย ตรวจน้ำตาลในอาหาร แนะนำกายภาพบำบัดเบา ๆ และแจ้งเตือนครอบครัวหากมีสิ่งผิดปกติ", start: "เริ่มเช็กอินวันนี้", family: "ดูแดชบอร์ดครอบครัว", checkin: "เช็กอินประจำวัน", familyTab: "ครอบครัว", medicine: "ยา", food: "อาหารและน้ำตาล", physio: "กายภาพบำบัด", feeling: "วันนี้รู้สึกอย่างไร?", medQ: "ทานยาแล้วหรือยัง?", sleepQ: "เมื่อคืนนอนหลับดีไหม?", painQ: "วันนี้มีอาการปวดไหม?", yes: "ทานแล้ว ✅", no: "ยังไม่ทาน ❌", good: "ดี 😊", ok: "พอใช้ได้ 😐", bad: "ไม่ค่อยดี 😟", save: "บันทึกเช็กอิน", speak: "🎤 พูด", note: "อยากบอกอะไรครอบครัวไหม? (พิมพ์หรือพูด)", insights:"คะแนนสุขภาพ", demo:"▶ โหมดสาธิตสำหรับกรรมการ", sos:"🆘 SOS ฉุกเฉิน", aiNote:"บันทึกสุขภาพประจำวัน AI" },
 
 };
 
@@ -41,6 +41,22 @@ async function gemini(prompt: string): Promise<string | null> {
   } catch { return null; }
 }
 
+
+function scoreOf(h?: CheckIn, physioDone=0, foodRisk="") {
+  if(!h) return {total:0,parts:[] as [string,number,number][]};
+  const parts:[string,number,number][]=[
+    ["Medicine", h.medicine==="Yes"?25:0,25],
+    ["Sleep", h.sleep==="Good"?20:h.sleep==="Okay"?12:4,20],
+    ["Pain", h.pain==="None"?20:h.pain==="Mild"?12:2,20],
+    ["Mood", h.feeling==="Good"?15:h.feeling==="Okay"?10:4,15],
+    ["Movement / physio", Math.round(physioDone/3*10),10],
+    ["Food / sugar", foodRisk==="Low"?10:foodRisk==="Medium"?6:foodRisk==="High"?2:7,10],
+  ];
+  return {total:parts.reduce((a,p)=>a+p[1],0),parts};
+}
+function streak(days:Set<string>){let n=0;const d=new Date();if(!days.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1);}return n;}
+const MEALS=[{name:"White rice + sambar",base:55},{name:"Idli + chutney",base:45},{name:"Ragi mudde + dal",base:25},{name:"Gulab jamun (2 pc)",base:80},{name:"Banana",base:40},{name:"Dal + vegetables + curd",base:20},{name:"Pad Thai",base:60},{name:"Mango sticky rice",base:85}];
+
 export default function Home() {
   const [lang, setLang] = useState<Lang>("en");
   const [tab, setTab] = useState<Tab>("checkin");
@@ -55,13 +71,17 @@ export default function Home() {
   const [food, setFood] = useState(""); const [foodResult, setFoodResult] = useState("");
   const [done, setDone] = useState<boolean[]>([false, false, false]);
   const [timer, setTimer] = useState<number | null>(null); const [seconds, setSeconds] = useState(0);
+  const [demoHistory,setDemoHistory]=useState(false);
+  const [aiNote,setAiNote]=useState(""); const [sos,setSos]=useState(false); const [copied,setCopied]=useState("");
+  const [meal,setMeal]=useState(MEALS[0].name); const [portion,setPortion]=useState("Normal"); const [walk,setWalk]=useState("Yes");
+  const [foodRiskToday,setFoodRiskToday]=useState(""); const [demoStep,setDemoStep]=useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     try {
       setHistory(JSON.parse(localStorage.getItem("jeevan-checkins") || "[]"));
       setReminders(JSON.parse(localStorage.getItem("jeevan-reminders") || "[]"));
-      setDone(JSON.parse(localStorage.getItem("jeevan-physio-" + today()) || "[false,false,false]"));
+      setFoodRiskToday(localStorage.getItem("jeevan-foodrisk-"+today())||""); setDone(JSON.parse(localStorage.getItem("jeevan-physio-" + today()) || "[false,false,false]"));
     } catch {}
   }, []);
 
@@ -98,7 +118,7 @@ export default function Home() {
   async function checkFood() {
     const q = food.trim().toLowerCase(); if (!q) return;
     const hit = FOODS.find((f) => f.keys.some((k) => q.includes(k)));
-    if (hit) { setFoodResult(`${hit.risk} sugar risk — ${food}. ${hit.why} Healthier swap: ${hit.swap}`); return; }
+    if (hit) { setFoodRiskToday(hit.risk); localStorage.setItem("jeevan-foodrisk-"+today(),hit.risk); setFoodResult(`${hit.risk} sugar risk — ${food}. ${hit.why} Healthier swap: ${hit.swap}`); return; }
     const ai = await gemini(`For an elderly diabetic parent in India, rate sugar risk (High/Medium/Low) of "${food}" in 2 short sentences with a healthier swap.`);
     setFoodResult(ai || `Medium sugar risk (estimate) — ${food}. We could not match this food exactly, so treat it with care: keep the portion small, pair it with dal/vegetables/curd, avoid added sugar, and take a 10-minute walk after eating.`);
   }
@@ -111,7 +131,42 @@ export default function Home() {
   function toggleDone(i: number) {
     const next = done.map((d, j) => (j === i ? !d : d)); setDone(next);
     localStorage.setItem("jeevan-physio-" + today(), JSON.stringify(next));
+    if(next.every(Boolean)){try{const days=JSON.parse(localStorage.getItem("jeevan-physio-days")||"[]");if(!days.includes(today()))localStorage.setItem("jeevan-physio-days",JSON.stringify([...days,today()]));}catch{}}
   }
+
+  const physioCount=done.filter(Boolean).length;
+  const score=scoreOf(todays,physioCount,foodRiskToday);
+  const trend=[...history].sort((a,b)=>a.date.localeCompare(b.date)).slice(-7);
+  const checkinStreak=streak(new Set(history.map(h=>h.date)));
+  const medStreak=streak(new Set(history.filter(h=>h.medicine==="Yes").map(h=>h.date)));
+  const physioStreak=(()=>{try{return streak(new Set(JSON.parse(localStorage.getItem("jeevan-physio-days")||"[]")));}catch{return 0;}})();
+  function seedDemo(withToday=true){
+    const rows:CheckIn[]=[];const feelings=["Good","Okay","Good","Okay","Good","Good"];const sleeps=["Good","Okay","Good","Poor","Good","Okay"];const pains=["None","Mild","None","Mild","None","None"];
+    for(let i=6;i>=1;i--){const d=new Date();d.setDate(d.getDate()-i);rows.push({date:d.toISOString().slice(0,10),feeling:feelings[6-i],medicine:i===3?"No":"Yes",sleep:sleeps[6-i],pain:pains[6-i],note:"Demo history (sample data)",at:"08:10 AM"});}
+    if(withToday)rows.push({date:today(),feeling:"Okay",medicine:"Yes",sleep:"Okay",pain:"Mild",note:"Demo: Amma, 68, diabetes — walked after breakfast",at:new Date().toLocaleTimeString()});
+    const next=[...rows].reverse();setHistory(next);localStorage.setItem("jeevan-checkins",JSON.stringify(next));setDemoHistory(true);
+  }
+  function demoMode(){
+    seedDemo(true);setFeeling("Okay");setMedicine("Yes");setSleep("Okay");setPain("Mild");setNote("Demo: Amma, 68, diabetes — walked after breakfast");
+    const rem=[{name:"Metformin 500 (demo)",time:"08:00"},{name:"BP tablet (demo)",time:"20:00"}];setReminders(rem);localStorage.setItem("jeevan-reminders",JSON.stringify(rem));
+    const d=[true,true,false];setDone(d);localStorage.setItem("jeevan-physio-"+today(),JSON.stringify(d));
+    setFood("White rice");setFoodRiskToday("Medium");localStorage.setItem("jeevan-foodrisk-"+today(),"Medium");
+    setMissed(false);setSaved(true);setDemoStep(1);setTab("insights");
+    document.getElementById("app")?.scrollIntoView({behavior:"smooth"});
+  }
+  async function makeAiNote(){
+    if(!todays){setAiNote("Do today's check-in first — then Jeevan writes the daily health note.");return;}
+    const ai=await gemini(`Write a warm 3-sentence daily health note for an elderly parent. Feeling ${todays.feeling}, medicine ${todays.medicine}, sleep ${todays.sleep}, pain ${todays.pain}, physio ${physioCount}/3 done, longevity score ${score.total}/100. No diagnosis, encourage doctor if pain high.`);
+    setAiNote(ai||`Namaste Amma/Appa. Today your Longevity Score is ${score.total}/100. ${todays.medicine==="Yes"?"Medicine taken — very good, keep the same time tomorrow.":"Medicine not taken — please take it as prescribed and tell family."} ${todays.pain==="High"?"Pain is high today — rest, and family should call the doctor if it continues.":todays.sleep==="Poor"?"Sleep was poor — light dinner, no phone in bed, and a short evening walk may help.":"Sleep and mood look steady — a 10-minute walk after meals will help sugar and strength."} This is general wellness guidance, not medical advice.`);
+  }
+  const mealObj=MEALS.find(m=>m.name===meal)||MEALS[0];
+  const spike=Math.max(8,Math.round(mealObj.base*(portion==="Small"?0.65:portion==="Large"?1.45:1)*(walk==="Yes"?0.7:1)));
+  const spikeLevel=spike>=60?"High":spike>=35?"Medium":"Low";
+  const curve=[0,0.45,0.85,1,0.75,0.45,0.2].map((f,i)=>`${i*50},${110-Math.round(spike*f)}`).join(" ");
+  function doctorText(){
+    return `Jeevan Doctor Summary (prototype, patient-entered data)\nGenerated: ${new Date().toLocaleString()}\nLongevity Score today: ${score.total}/100\nMedicines: ${reminders.map(r=>r.name+" "+r.time).join(", ")||"none recorded"}\nCheck-ins:\n${history.slice(0,7).map(h=>`${h.date}: feeling ${h.feeling}, medicine ${h.medicine}, sleep ${h.sleep}, pain ${h.pain}${h.note?" — "+h.note:""}`).join("\n")||"none"}\nStreaks: check-in ${checkinStreak} days, medicine ${medStreak} days.\nGeneral wellness data only, not a medical record.`;
+  }
+  async function copyText(txt:string,label:string){try{await navigator.clipboard.writeText(txt);setCopied(label+" copied ✅");}catch{setCopied(txt);}}
   function go(next: Tab) { setTab(next); document.getElementById("app")?.scrollIntoView({ behavior: "smooth" }); }
 
   const Choice = ({ value, current, set, label }: any) => (
@@ -136,6 +191,8 @@ export default function Home() {
           <div className="cta">
             <button className="btn" onClick={() => go("checkin")}>{t.start}</button>
             <button className="btn ghost" onClick={() => go("family")}>{t.family}</button>
+            <button className="btn orange" onClick={demoMode}>{t.demo}</button>
+            <button className="btn sosbtn" onClick={() => {setSos(true);go("family");}}>{t.sos}</button>
           </div>
           <div className="stats">
             <div className="stat"><b>2 min</b>daily voice check-in</div>
@@ -143,17 +200,34 @@ export default function Home() {
             <div className="stat"><b>4</b>languages: EN · हिंदी · ಕನ್ನಡ · ไทย</div>
             <div className="stat"><b>0</b>typing needed — big buttons</div>
           </div>
+          <div className="scorehero"><div className="scorecircle">{todays?score.total:"—"}<small>/100</small></div><div style={{textAlign:"left"}}><b>Longevity Score</b><br/><span className="muted">{todays?"Today, from medicine, sleep, pain, mood, movement & food.":"Do a check-in — or tap Demo Mode — to see today's score, 7-day trend and AI health note."}</span><br/><button className="btn ghost" style={{padding:"8px 16px",fontSize:17,marginTop:8}} onClick={()=>go("insights")}>See Health Score →</button></div></div>
           <p className="muted">Why Longevity? Movement, nutrition, sleep and an AI health companion — the four things that add healthy years — in one app a parent can actually use.</p>
         </section>
 
         <div id="app" className="tabs">
-          {([["checkin", t.checkin], ["family", t.familyTab], ["medicine", t.medicine], ["food", t.food], ["physio", t.physio]] as [Tab, string][]).map(([k, label]) => (
+          {([["checkin", t.checkin], ["insights", t.insights], ["family", t.familyTab], ["medicine", t.medicine], ["food", t.food], ["physio", t.physio]] as [Tab, string][]).map(([k, label]) => (
             <button key={k} className={"tab" + (tab === k ? " on" : "")} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
 
         {alertMsg && <div className="alert">🚨 Family Alert: {missed ? "Today's check-in was missed. Please call Amma/Appa now." : todays?.medicine === "No" ? "Medicine was NOT taken today. Please remind them." : "High pain reported today. Please check on them."}</div>}
 
+        {demoStep>0 && <div className="note" style={{fontSize:21}}><b>▶ Judge Demo Mode (sample data):</b> Amma, 68, diabetes. Step {demoStep}/4 — {demoStep===1?"Longevity Score + AI note below.":demoStep===2?"Family dashboard + SOS + doctor summary.":demoStep===3?"Glucose Spike Predictor in Food & Sugar.":"Physio + streaks. Demo complete — real check-in works the same way."} <button className="btn" style={{padding:"8px 16px",fontSize:17}} onClick={()=>{const n=demoStep+1;setDemoStep(n>4?0:n);setTab(n===2?"family":n===3?"food":n===4?"physio":"insights");}}>Next step →</button></div>}
+        {tab === "insights" && (
+          <section className="card"><h2>📈 {t.insights} — Longevity Risk Score</h2>
+            <p className="muted">Honest prototype score from parent-entered check-ins. Not a medical diagnosis.{demoHistory?" Showing clearly-labeled demo history.":""}</p>
+            {todays ? <><div className="scorehero"><div className="scorecircle">{score.total}<small>/100</small></div><div style={{flex:1,minWidth:220}}>{score.parts.map(([label,v,max])=><div key={label} className="barrow"><span>{label}</span><div className="bar"><i style={{width:(v/max*100)+"%"}}/></div><b>{v}/{max}</b></div>)}</div></div></>
+            : <div className="note">No check-in today yet. Do check-in, tap Demo Mode, or load demo history.</div>}
+            <div className="cta" style={{justifyContent:"flex-start"}}><button className="btn orange" onClick={()=>seedDemo(true)}>Load demo 7-day history (sample)</button><button className="btn" onClick={makeAiNote}>✨ {t.aiNote}</button></div>
+            {aiNote && <div className="ok" style={{fontWeight:600}}><b>{t.aiNote}:</b><br/>{aiNote}</div>}
+            <h3>7-day trend</h3>
+            {trend.length===0?<p className="muted">No history yet.</p>:<div className="trend">{trend.map(h=>{const sc=scoreOf(h,h.date===today()?physioCount:2,h.date===today()?foodRiskToday:"Medium").total;return <div key={h.date} className="trendcol"><b>{sc}</b><div className="trendbar" style={{height:Math.max(12,sc)}}/><small>{h.date.slice(5)}</small></div>;})}</div>}
+            <h3>🔥 Streaks & habits</h3>
+            <div className="stats"><div className="stat"><b>{checkinStreak} days</b>check-in streak</div><div className="stat"><b>{medStreak} days</b>medicine streak</div><div className="stat"><b>{physioStreak} days</b>physio streak</div><div className="stat"><b>{physioCount}/3</b>physio today</div></div>
+            <div className="dots">{Array.from({length:14}).map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));const ds=d.toISOString().slice(0,10);const has=history.some(h=>h.date===ds);return <span key={ds} title={ds} className={"dot"+(has?" on":"")}/>;})}</div>
+            <p className="muted">Calendar dots = check-in days, last 14 days.</p>
+          </section>
+        )}
         {tab === "checkin" && (
           <section className="card"><h2>🙏 {t.checkin}</h2><p className="muted">Big buttons. No typing needed. Takes 2 minutes.</p>
             <div className="q">{t.feeling}</div><div className="choices">
@@ -182,6 +256,12 @@ export default function Home() {
               <button className="btn orange" onClick={() => setMissed(true)}>▶ Demo: Simulate missed check-in</button>
               {missed && <button className="btn ghost" onClick={() => setMissed(false)}>Clear demo alert</button>}
             </div>
+            <button className="btn sosbtn bigsos" onClick={()=>setSos(true)}>{t.sos}</button>
+            {sos && <div className="alert">🆘 SOS sent to family (demo alert card).<br/><a href="tel:+919999999999" style={{textDecoration:"underline"}}>📞 Call family now</a> · <button className="btn ghost" style={{padding:"6px 14px",fontSize:17}} onClick={()=>copyText("SOS from Jeevan: Amma/Appa needs help. Please call now. Location: please share live location from phone maps.","SOS message")}>Copy location-share message</button></div>}
+            <h3>🩺 Doctor Summary</h3><p className="muted">One-click summary for doctor visit — check-ins, medicines, pain/sleep trend.</p>
+            <div className="cta" style={{justifyContent:"flex-start"}}><button className="btn" onClick={()=>copyText(doctorText(),"Doctor summary")}>📋 Copy doctor summary</button><button className="btn ghost" onClick={()=>window.print()}>🖨 Print summary</button></div>
+            {copied && <div className="note">{copied}</div>}
+            <pre className="printarea">{doctorText()}</pre>
             <h3>History</h3>
             {history.length === 0 ? <p className="muted">No check-ins yet. Do the first check-in in the Daily Check-in tab.</p> :
               <ul className="list">{history.map((h, i) => <li key={i}><b>{h.date}</b> {h.at} — {h.feeling}, medicine {h.medicine}, sleep {h.sleep}, pain {h.pain}{h.note ? ` — “${h.note}”` : ""}</li>)}</ul>}
@@ -211,6 +291,13 @@ export default function Home() {
             <input className="biginput" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. gulab jamun, white rice, ragi, dal…" onKeyDown={(e) => e.key === "Enter" && checkFood()} />
             <div className="cta" style={{ justifyContent: "flex-start" }}><button className="btn" onClick={checkFood}>Check sugar risk</button></div>
             <div className="choices">{["Gulab jamun", "White rice", "Ragi", "Dal", "Banana", "Mysore pak"].map((f) => <button key={f} className="choice" onClick={() => setFood(f)}>{f}</button>)}</div>
+            <h3>📉 Glucose Spike Predictor</h3><p className="muted">Educational estimate only — not a medical device, not CGM. Inspired by OpenGlucose: what happens before the spike?</p>
+            <div className="grid"><div><div className="q">Meal</div><select className="biginput" value={meal} onChange={e=>setMeal(e.target.value)}>{MEALS.map(m=><option key={m.name}>{m.name}</option>)}</select></div>
+            <div><div className="q">Portion</div><div className="choices">{["Small","Normal","Large"].map(x=><Choice key={x} value={x} current={portion} set={setPortion} label={x}/>)}</div></div>
+            <div><div className="q">10-min walk after meal?</div><div className="choices"><Choice value="Yes" current={walk} set={setWalk} label="Yes 🚶"/><Choice value="No" current={walk} set={setWalk} label="No"/></div></div></div>
+            <div className="note"><b className={spikeLevel==="High"?"risk-high":spikeLevel==="Low"?"risk-low":"risk-med"}>{spikeLevel} estimated spike (+{spike} mg/dL educational estimate)</b>
+            <svg viewBox="0 0 300 120" className="chart" role="img" aria-label="Estimated glucose curve"><polyline points={curve} fill="none" stroke="#0b5d43" strokeWidth="5" strokeLinejoin="round"/><line x1="0" y1="110" x2="300" y2="110" stroke="#d9c9a8" strokeWidth="2"/></svg>
+            <p>{walk==="Yes"?"Walking after the meal flattens the curve — great habit for parents.":"Tip: a 10-minute walk after eating can flatten this spike. Try toggling Yes and see the curve drop."} Smaller portion + dal/vegetables first also helps.</p></div>
             {foodResult && <div className="note" style={{ fontSize: 22 }}><b className={foodResult.startsWith("High") ? "risk-high" : foodResult.startsWith("Low") ? "risk-low" : "risk-med"}>{foodResult.split("—")[0]}</b>{foodResult.includes("—") ? "—" + foodResult.split("—").slice(1).join("—") : ""}</div>}
           </section>
         )}
