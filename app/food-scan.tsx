@@ -138,8 +138,9 @@ export default function FoodScan({ lang }: { lang: string }) {
       <input ref={fileRef} type="file" accept="image/*" capture="environment" onChange={onPhoto} style={{ display: "none" }} />
       <div className="cta" style={{ justifyContent: "flex-start" }}>
         <button className="btn" onClick={() => fileRef.current?.click()}>📷 Upload / take food photo</button>
-        <button className="btn orange" onClick={analyze} disabled={busy || !img}>{busy ? "Analyzing…" : "🔍 Analyze food"}</button>
+        <button className="btn orange" onClick={analyze} disabled={busy || !img}>{busy ? "Analyzing…" : img ? "🔍 Analyze food" : "🔍 Analyze food — upload photo first"}</button>
       </div>
+      {!img && <p className="note"><b>⬆ Upload a food photo first</b> — Analyze button will turn on. Or tap a Thai food below.</p>}
       {img && <img src={img} alt="Food preview" style={{ maxWidth: "100%", maxHeight: 320, borderRadius: 16, marginTop: 12 }} />}
       <div className="q" style={{ marginTop: 12 }}>Portion</div>
       <div className="choices">{["Small", "Medium", "Large"].map((p) => <button key={p} className={"choice" + (portion === p ? " on" : "")} onClick={() => setPortion(p)}>{p}</button>)}</div>

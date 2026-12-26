@@ -18,9 +18,9 @@ const T: Record<Lang, Record<string, string>> = {
 };
 
 const FOODS: { keys: string[]; risk: "High" | "Medium" | "Low"; why: string; swap: string }[] = [
-  { keys: ["gulab jamun", "jalebi", "ladoo", "laddu", "mysore pak", "halwa", "kheer", "payasam", "ice cream", "chocolate", "cake", "biscuit", "cookie", "sweet", "mithai", "sugar", "cola", "soda", "juice", "honey", "jaggery"], risk: "High", why: "Very high added sugar — blood sugar can spike fast, risky for diabetes.", swap: "Small portion after a meal, or fruit / roasted chana / unsweetened curd instead." },
-  { keys: ["white rice", "rice", "biryani", "pulao", "idli", "dosa", "poha", "upma", "bread", "roti", "chapati", "paratha", "puri", "noodles", "pasta", "potato", "banana", "mango", "grapes"], risk: "Medium", why: "Carbohydrate food — sugar rises depending on portion. Portion and pairing matter.", swap: "Half portion + more dal / vegetables / curd. Brown rice, millets or whole-wheat roti are gentler." },
-  { keys: ["dal", "sambar", "rasam", "vegetable", "sabzi", "palya", "salad", "curd", "buttermilk", "egg", "fish", "chicken", "paneer", "sprouts", "chana", "rajma", "nuts", "almond", "walnut", "ragi", "millet", "oats", "apple", "guava", "papaya"], risk: "Low", why: "Fibre / protein rich — slow, steady energy, good for sugar control.", swap: "Keep it up. Add leafy greens and a short 10-minute walk after eating." },
+  { keys: ["mango sticky rice","thai milk tea","cha yen"], risk: "High", why: "Very high added sugar — blood sugar can spike fast.", swap: "Share half, ask 25% sugar, or fresh fruit instead." },
+  { keys: ["pad thai","khao pad","fried rice","khao soi","pad see ew","boat noodles","green curry","massaman","pad kra pao","rice","noodles"], risk: "Medium", why: "Carbohydrate food — sugar rises depending on portion.", swap: "Half rice/noodles, more vegetables and protein, 10-minute walk after." },
+  { keys: ["som tam","tom yum","larb","pla pao","grilled fish","jok","satay","tom kha"], risk: "Low", why: "Protein / vegetable rich — slower, steadier energy.", swap: "Keep it up. Ask less sugar and salt." },
 ];
 
 const EXERCISES = [
@@ -71,7 +71,7 @@ function scoreOf(h?: CheckIn, physioDone=0, foodRisk="") {
   return {total:parts.reduce((a,p)=>a+p[1],0),parts};
 }
 function streak(days:Set<string>){let n=0;const d=new Date();if(!days.has(d.toISOString().slice(0,10)))d.setDate(d.getDate()-1);while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1);}return n;}
-const MEALS=[{name:"White rice + sambar",base:55},{name:"Idli + chutney",base:45},{name:"Ragi mudde + dal",base:25},{name:"Gulab jamun (2 pc)",base:80},{name:"Banana",base:40},{name:"Dal + vegetables + curd",base:20},{name:"Pad Thai",base:60},{name:"Mango sticky rice",base:85}];
+const MEALS=[{name:"Pad Thai",base:60},{name:"Khao Soi (Chiang Mai)",base:65},{name:"Mango sticky rice",base:85},{name:"Thai milk tea",base:80},{name:"Som Tam",base:35},{name:"Tom Yum Goong",base:20},{name:"Pla Pao grilled fish",base:10},{name:"Jok rice porridge",base:40}];
 
 export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
   const router = useRouter();
@@ -103,7 +103,9 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
   useEffect(() => {
     try {
       const savedLang = localStorage.getItem("jeevan-lang") as Lang | null; if (savedLang && T[savedLang]) setLang(savedLang);
-      setHistory(JSON.parse(localStorage.getItem("jeevan-checkins") || "[]"));
+      const existing=JSON.parse(localStorage.getItem("jeevan-checkins") || "[]");
+      if(!existing.length){ seedDemo(true); const rem=[{name:"Metformin 500 (demo)",time:"08:00"},{name:"BP tablet (demo)",time:"20:00"}]; setReminders(rem); localStorage.setItem("jeevan-reminders",JSON.stringify(rem)); if(!localStorage.getItem("jeevan-tablets")){localStorage.setItem("jeevan-tablets",JSON.stringify([{id:"demo1",name:"Metformin 500 (demo)",dose:"1 tablet after food",time:"08:00",slot:"Morning"},{id:"demo2",name:"Vitamin D (demo)",dose:"1 tablet",time:"13:00",slot:"Afternoon"},{id:"demo3",name:"BP tablet (demo)",dose:"1 tablet",time:"20:00",slot:"Night"}])); localStorage.setItem("jeevan-tablet-taken",JSON.stringify({[today()]:["demo1"]}));} setDone([true,true,false]); localStorage.setItem("jeevan-physio-"+today(),JSON.stringify([true,true,false])); setFoodRiskToday("Medium"); }
+      else setHistory(existing);
       setReminders(JSON.parse(localStorage.getItem("jeevan-reminders") || "[]"));
       setFoodRiskToday(localStorage.getItem("jeevan-foodrisk-"+today())||""); setDone(JSON.parse(localStorage.getItem("jeevan-physio-" + today()) || "[false,false,false]"));
     } catch {}
@@ -131,7 +133,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
 
   async function checkMedicine() {
     const name = medName.trim() || "this medicine";
-    const ai = await gemini(`In 3 short simple sentences for an elderly parent in India: safety note for medicine "${name}". Mention taking as prescribed, not doubling a missed dose, and asking a doctor/pharmacist if unsure. No diagnosis.`);
+    const ai = await gemini(`In 3 short simple sentences for an elderly parent in Thailand: safety note for medicine "${name}". Mention taking as prescribed, not doubling a missed dose, and asking a doctor/pharmacist if unsure. No diagnosis.`);
     setMedNote(ai || `Safety note for ${name}: Take it exactly as your doctor prescribed, at the same time every day. If you miss a dose, do not take a double dose — ask your doctor or pharmacist. Keep the strip away from children, and check the expiry date on the photo before taking it. This is general guidance, not medical advice.`);
     if (medName.trim()) {
       const next = [...reminders.filter((r) => r.name.toLowerCase() !== medName.trim().toLowerCase()), { name: medName.trim(), time: medTime }];
@@ -144,7 +146,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
     const hit = FOODS.find((f) => f.keys.some((k) => q.includes(k)));
     if (hit) { setFoodRiskToday(hit.risk); localStorage.setItem("jeevan-foodrisk-"+today(),hit.risk); setFoodResult(`${hit.risk} sugar risk — ${food}. ${hit.why} Healthier swap: ${hit.swap}`); return; }
     const ai = await gemini(`For an elderly diabetic parent in India, rate sugar risk (High/Medium/Low) of "${food}" in 2 short sentences with a healthier swap.`);
-    setFoodResult(ai || `Medium sugar risk (estimate) — ${food}. We could not match this food exactly, so treat it with care: keep the portion small, pair it with dal/vegetables/curd, avoid added sugar, and take a 10-minute walk after eating.`);
+    setFoodResult(ai || `Medium sugar risk (estimate) — ${food}. We could not match this food exactly, so treat it with care: keep the portion small, pair it with vegetables/protein, avoid added sugar, and take a 10-minute walk after eating.`);
   }
 
   function startTimer(i: number) {
@@ -174,7 +176,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
     seedDemo(true);setFeeling("Okay");setMedicine("Yes");setSleep("Okay");setPain("Mild");setNote("Demo: Amma, 68, diabetes — walked after breakfast");
     const rem=[{name:"Metformin 500 (demo)",time:"08:00"},{name:"BP tablet (demo)",time:"20:00"}];setReminders(rem);localStorage.setItem("jeevan-reminders",JSON.stringify(rem));
     const d=[true,true,false];setDone(d);localStorage.setItem("jeevan-physio-"+today(),JSON.stringify(d));
-    setFood("White rice");setFoodRiskToday("Medium");localStorage.setItem("jeevan-foodrisk-"+today(),"Medium");
+    setFood("Pad Thai");setFoodRiskToday("Medium");localStorage.setItem("jeevan-foodrisk-"+today(),"Medium");
     setMissed(false);setSaved(true);setDemoStep(1);setTab("home");
     document.getElementById("app")?.scrollIntoView({behavior:"smooth"});
   }
@@ -216,9 +218,6 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <p className="solution">{t.solution}</p>
           <div className="cta bigcta">
             <button className="btn orange" onClick={demoMode}>{t.demo}</button>
-            <button className="btn" onClick={() => go("food")}>{t.foodScan}</button>
-            <button className="btn" onClick={() => go("physio")}>🧘 {t.physio}</button>
-            <button className="btn" onClick={() => go("tablets")}>💊 {t.tablets}</button>
           </div>
           <h2 className="howtitle">{t.how}</h2>
           <div className="steps">
@@ -226,7 +225,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
             <div className="step">{t.step2}</div>
             <div className="step">{t.step3}</div>
           </div>
-          <div className="scorehero"><div className="scorecircle">{todays?score.total:"—"}<small>/100</small></div><div style={{textAlign:"left"}}><b>Longevity Score</b><br/><span className="muted">{todays?"Today: medicine, sleep, pain, mood, movement & food.":"Tap Demo Mode to see score, 7-day trend and AI health note."}</span><br/><button className="btn ghost" style={{padding:"8px 16px",fontSize:17,marginTop:8}} onClick={()=>go("home")}>See Health Score →</button></div></div>
+          <div className="scorehero"><div className="scorecircle">{todays?score.total:"—"}<small>/100</small></div><div style={{textAlign:"left"}}><b>{lang==="th"?"คะแนนอายุยืน":"Longevity Score"}</b><br/><span className="muted">{todays?(lang==="th"?"วันนี้: ยา การนอน ความปวด อารมณ์ การเคลื่อนไหว และอาหาร":"Today: medicine, sleep, pain, mood, movement & food."):(lang==="th"?"ข้อมูลสาธิต":"Demo data")}</span></div></div>
           <p className="muted">Movement · Nutrition · Sleep · AI companion — English · ไทย</p>
         </section>}
 
@@ -240,22 +239,22 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
 
         {demoStep>0 && <div className="note" style={{fontSize:21}}><b>▶ Judge Demo Mode (sample data):</b> Amma, 68, diabetes. Step {demoStep}/4 — {demoStep===1?"Longevity Score + AI note below.":demoStep===2?"Family alert + SOS + doctor summary on Home.":demoStep===3?"Food Scan + Glucose Predictor.":"Physio + streaks. Demo complete — real check-in works the same way."} <button className="btn" style={{padding:"8px 16px",fontSize:17}} onClick={()=>{const n=demoStep+1;setDemoStep(n>4?0:n);setTab(n===3?"food":n===4?"physio":"home");}}>Next step →</button></div>}
         {tab === "home" && (
-          <section className="card"><h2>🙏 {t.checkin}</h2><div className="stepstrip">1 Feeling → 2 Medicine → 3 Sleep → 4 Pain → Save</div><p className="muted">Big buttons. No typing needed. Takes 2 minutes.</p>
+          <section className="card"><h2>🙏 {t.checkin}</h2><div className="stepstrip">{lang==="th"?"1 ความรู้สึก → 2 ยา → 3 การนอน → 4 ความปวด → บันทึก":"1 Feeling → 2 Medicine → 3 Sleep → 4 Pain → Save"}</div><p className="muted">{lang==="th"?"ปุ่มใหญ่ ไม่ต้องพิมพ์ ใช้เวลา 2 นาที":"Big buttons. No typing needed. Takes 2 minutes."}</p>
             <div className="q">{t.feeling}</div><div className="choices">
               <Choice value="Good" current={feeling} set={setFeeling} label={t.good} /><Choice value="Okay" current={feeling} set={setFeeling} label={t.ok} /><Choice value="Not good" current={feeling} set={setFeeling} label={t.bad} /></div>
             <div className="q">{t.medQ}</div><div className="choices">
               <Choice value="Yes" current={medicine} set={setMedicine} label={t.yes} /><Choice value="No" current={medicine} set={setMedicine} label={t.no} /></div>
             <div className="q">{t.sleepQ}</div><div className="choices">
-              <Choice value="Good" current={sleep} set={setSleep} label="Good 😴" /><Choice value="Okay" current={sleep} set={setSleep} label="Okay" /><Choice value="Poor" current={sleep} set={setSleep} label="Poor 😟" /></div>
+              <Choice value="Good" current={sleep} set={setSleep} label={lang==="th"?"ดี 😴":"Good 😴"} /><Choice value="Okay" current={sleep} set={setSleep} label={lang==="th"?"พอใช้ได้":"Okay"} /><Choice value="Poor" current={sleep} set={setSleep} label={lang==="th"?"ไม่ดี 😟":"Poor 😟"} /></div>
             <div className="q">{t.painQ}</div><div className="choices">
-              <Choice value="None" current={pain} set={setPain} label="No pain ✅" /><Choice value="Mild" current={pain} set={setPain} label="Mild" /><Choice value="High" current={pain} set={setPain} label="High pain 🚨" /></div>
+              <Choice value="None" current={pain} set={setPain} label={lang==="th"?"ไม่ปวด ✅":"No pain ✅"} /><Choice value="Mild" current={pain} set={setPain} label={lang==="th"?"ปวดเล็กน้อย":"Mild"} /><Choice value="High" current={pain} set={setPain} label={lang==="th"?"ปวดมาก 🚨":"High pain 🚨"} /></div>
             <div className="q">{t.note}</div>
-            <textarea className="biginput" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="I am fine, going for a walk…" />
+            <textarea className="biginput" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder={lang==="th"?"สบายดี จะไปเดินเล่น…":"I am fine, going for a walk…"} />
             <div className="cta" style={{ justifyContent: "flex-start" }}>
               <button className="btn orange" onClick={speak}>{listening ? "Listening… speak now" : t.speak}</button>
               <button className="btn" onClick={saveCheckIn}>{t.save}</button>
             </div>
-            {saved && <div className="ok">✅ Saved for today. Your family can see it below on Home. Stay healthy!</div>}
+            {saved && <div className="ok">✅ {lang==="th"?"บันทึกวันนี้แล้ว ครอบครัวเห็นด้านล่าง":"Saved for today. Your family can see it below on Home. Stay healthy!"}</div>}
           </section>
         )}
 
@@ -266,16 +265,16 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
             : <div className="note">No check-in today yet. Do check-in, tap Demo Mode, or load demo history.</div>}
             <div className="cta" style={{justifyContent:"flex-start"}}><button className="btn orange" onClick={()=>seedDemo(true)}>Load demo 7-day history (sample)</button><button className="btn" onClick={makeAiNote}>✨ {t.aiNote}</button></div>
             {aiNote && <div className="ok" style={{fontWeight:600}}><b>{t.aiNote}:</b><br/>{aiNote}</div>}
-            <h3>7-day trend</h3>
+            <details className="expand"><summary>{lang==="th"?"แนวโน้ม 7 วันและสถิติต่อเนื่อง":"7-day trend & streaks"}</summary><h3>{lang==="th"?"แนวโน้ม 7 วัน":"7-day trend"}</h3>
             {trend.length===0?<p className="muted">No history yet.</p>:<div className="trend">{trend.map(h=>{const sc=scoreOf(h,h.date===today()?physioCount:2,h.date===today()?foodRiskToday:"Medium").total;return <div key={h.date} className="trendcol"><b>{sc}</b><div className="trendbar" style={{height:Math.max(12,sc)}}/><small>{h.date.slice(5)}</small></div>;})}</div>}
             <h3>🔥 Streaks & habits</h3>
             <div className="stats"><div className="stat"><b>{checkinStreak} days</b>check-in streak</div><div className="stat"><b>{medStreak} days</b>medicine streak</div><div className="stat"><b>{physioStreak} days</b>physio streak</div><div className="stat"><b>{physioCount}/3</b>physio today</div></div>
             <div className="dots">{Array.from({length:14}).map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(13-i));const ds=d.toISOString().slice(0,10);const has=history.some(h=>h.date===ds);return <span key={ds} title={ds} className={"dot"+(has?" on":"")}/>;})}</div>
-            <p className="muted">Calendar dots = check-in days, last 14 days.</p>
+            <p className="muted">Calendar dots = check-in days, last 14 days.</p></details>
           </section>
         )}
         {tab === "home" && (
-          <section className="card"><h2>👨‍👩‍👧 Family Dashboard</h2><div className="stepstrip">1 See today → 2 Alert / SOS → 3 Doctor summary</div><p className="muted">Live status for today, in this browser. In production this syncs to the family phone.</p>
+          <section className="card"><h2>👨‍👩‍👧 {lang==="th"?"แดชบอร์ดครอบครัว":"Family Dashboard"}</h2><div className="stepstrip">1 See today → 2 Alert / SOS → 3 Doctor summary</div><p className="muted">Live status for today, in this browser. In production this syncs to the family phone.</p>
             {todays && !missed ? <div className="ok">✅ Checked in today at {todays.at} — Feeling: {todays.feeling} · Medicine: {todays.medicine} · Sleep: {todays.sleep} · Pain: {todays.pain}{todays.note ? ` · “${todays.note}”` : ""}</div>
               : <div className="note"><b>No check-in yet today.</b> If the evening check-in is missed, Jeevan alerts the family automatically.</div>}
             <div className="cta" style={{ justifyContent: "flex-start" }}>
@@ -284,7 +283,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
             </div>
             <button className="btn sosbtn bigsos" onClick={()=>setSos(true)}>{t.sos}</button>
             {sos && <div className="alert">🆘 SOS sent to family (demo alert card).<br/><a href="tel:+919999999999" style={{textDecoration:"underline"}}>📞 Call family now</a> · <button className="btn ghost" style={{padding:"6px 14px",fontSize:17}} onClick={()=>copyText("SOS from Jeevan: Amma/Appa needs help. Please call now. Location: please share live location from phone maps.","SOS message")}>Copy location-share message</button></div>}
-            <h3>🩺 Doctor Summary</h3><p className="muted">One-click summary for doctor visit — check-ins, medicines, pain/sleep trend.</p>
+            <details className="expand"><summary>🩺 {lang==="th"?"สรุปสำหรับแพทย์ ประวัติ และการเตือนยา":"Doctor summary, history & reminders"}</summary><h3>🩺 {lang==="th"?"สรุปสำหรับแพทย์":"Doctor Summary"}</h3><p className="muted">One-click summary for doctor visit — check-ins, medicines, pain/sleep trend.</p>
             <div className="cta" style={{justifyContent:"flex-start"}}><button className="btn" onClick={()=>copyText(doctorText(),"Doctor summary")}>📋 Copy doctor summary</button><button className="btn ghost" onClick={()=>window.print()}>🖨 Print summary</button></div>
             {copied && <div className="note">{copied}</div>}
             <pre className="printarea">{doctorText()}</pre>
@@ -293,16 +292,14 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
               <ul className="list">{history.map((h, i) => <li key={i}><b>{h.date}</b> {h.at} — {h.feeling}, medicine {h.medicine}, sleep {h.sleep}, pain {h.pain}{h.note ? ` — “${h.note}”` : ""}</li>)}</ul>}
             <h3>Medicine reminders</h3>
             {reminders.length === 0 ? <p className="muted">No reminders yet. Add one in Medicine below.</p> :
-              <ul className="list">{reminders.map((r, i) => <li key={i}>💊 <b>{r.name}</b> at {r.time}</li>)}</ul>}
+              <ul className="list">{reminders.map((r, i) => <li key={i}>💊 <b>{r.name}</b> at {r.time}</li>)}</ul>}</details>
           </section>
         )}
 
         {tab === "home" && (
-          <section className="card"><TabletSummary lang={lang} /></section>
-        )}
-        {tab === "home" && (
-          <section className="card"><h2>💊 Medicine Scan & Safety</h2><div className="stepstrip">1 Photo → 2 Name + time → 3 Safety note + reminder</div><p className="muted">Upload a photo of the medicine strip, enter its name, get a simple safety note and a daily reminder.</p>
-            <input className="biginput" type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setMedPhoto(URL.createObjectURL(f)); }} />
+          <section className="card"><TabletSummary lang={lang} />
+          <details className="expand"><summary>💊 {lang==="th"?"สแกนยาและความปลอดภัย":"Medicine scan & safety"}</summary><h3>💊 {lang==="th"?"สแกนยาและความปลอดภัย":"Medicine Scan & Safety"}</h3><div className="stepstrip">1 Photo → 2 Name + time → 3 Safety note + reminder</div><p className="muted">Upload a photo of the medicine strip, enter its name, get a simple safety note and a daily reminder.</p>
+            <label className="filepicker">📷 {lang==="th"?"อัปโหลดรูปแผงยา":"Upload medicine strip photo"}<input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setMedPhoto(URL.createObjectURL(f)); }} /></label>
             {medPhoto && <p><img className="preview" src={medPhoto} alt="Medicine strip preview" /></p>}
             <div className="grid">
               <div><div className="q">Medicine name</div><input className="biginput" value={medName} onChange={(e) => setMedName(e.target.value)} placeholder="e.g. Metformin 500" /></div>
@@ -311,22 +308,22 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
             <div className="cta" style={{ justifyContent: "flex-start" }}><button className="btn" onClick={checkMedicine}>Check safety + save reminder</button></div>
             {medNote && <div className="note">{medNote}</div>}
             <h3>Your reminders</h3>
-            {reminders.length === 0 ? <p className="muted">None yet.</p> : <ul className="list">{reminders.map((r, i) => <li key={i}>⏰ <b>{r.name}</b> — every day at {r.time}</li>)}</ul>}
+            {reminders.length === 0 ? <p className="muted">None yet.</p> : <ul className="list">{reminders.map((r, i) => <li key={i}>⏰ <b>{r.name}</b> — every day at {r.time}</li>)}</ul>}</details>
           </section>
         )}
 
         {tab === "food" && (
           <section className="card"><h2>📸 Food Scan</h2><div className="stepstrip">1 Photo scan → 2 Calories + protein → 3 Sugar risk + swap</div><p className="muted">Upload a food photo, or type a food name.</p><FoodScan lang={lang} /><h3>Or type food name</h3>
-            <input className="biginput" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. gulab jamun, white rice, ragi, dal…" onKeyDown={(e) => e.key === "Enter" && checkFood()} />
+            <input className="biginput" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. Pad Thai, Som Tam, Khao Soi, mango sticky rice…" onKeyDown={(e) => e.key === "Enter" && checkFood()} />
             <div className="cta" style={{ justifyContent: "flex-start" }}><button className="btn" onClick={checkFood}>Check sugar risk</button></div>
-            <div className="choices">{["Gulab jamun", "White rice", "Ragi", "Dal", "Banana", "Mysore pak"].map((f) => <button key={f} className="choice" onClick={() => setFood(f)}>{f}</button>)}</div>
+            <div className="choices">{["Pad Thai", "Som Tam", "Khao Soi", "Tom Yum Goong", "Mango Sticky Rice", "Pla Pao"].map((f) => <button key={f} className="choice" onClick={() => setFood(f)}>{f}</button>)}</div>
             <h3>📉 Glucose Spike Predictor</h3><p className="muted">Educational estimate only — not a medical device, not CGM. Inspired by OpenGlucose: what happens before the spike?</p>
             <div className="grid"><div><div className="q">Meal</div><select className="biginput" value={meal} onChange={e=>setMeal(e.target.value)}>{MEALS.map(m=><option key={m.name}>{m.name}</option>)}</select></div>
             <div><div className="q">Portion</div><div className="choices">{["Small","Normal","Large"].map(x=><Choice key={x} value={x} current={portion} set={setPortion} label={x}/>)}</div></div>
             <div><div className="q">10-min walk after meal?</div><div className="choices"><Choice value="Yes" current={walk} set={setWalk} label="Yes 🚶"/><Choice value="No" current={walk} set={setWalk} label="No"/></div></div></div>
             <div className="note"><b className={spikeLevel==="High"?"risk-high":spikeLevel==="Low"?"risk-low":"risk-med"}>{spikeLevel} estimated spike (+{spike} mg/dL educational estimate)</b>
             <svg viewBox="0 0 300 120" className="chart" role="img" aria-label="Estimated glucose curve"><polyline points={curve} fill="none" stroke="#0b5d43" strokeWidth="5" strokeLinejoin="round"/><line x1="0" y1="110" x2="300" y2="110" stroke="#d9c9a8" strokeWidth="2"/></svg>
-            <p>{walk==="Yes"?"Walking after the meal flattens the curve — great habit for parents.":"Tip: a 10-minute walk after eating can flatten this spike. Try toggling Yes and see the curve drop."} Smaller portion + dal/vegetables first also helps.</p></div>
+            <p>{walk==="Yes"?"Walking after the meal flattens the curve — great habit for parents.":"Tip: a 10-minute walk after eating can flatten this spike. Try toggling Yes and see the curve drop."} Smaller portion + vegetables first also helps.</p></div>
             {foodResult && <div className="note" style={{ fontSize: 22 }}><b className={foodResult.startsWith("High") ? "risk-high" : foodResult.startsWith("Low") ? "risk-low" : "risk-med"}>{foodResult.split("—")[0]}</b>{foodResult.includes("—") ? "—" + foodResult.split("—").slice(1).join("—") : ""}</div>}
           </section>
         )}
@@ -336,7 +333,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
         )}
 
         {tab === "tablets" && (
-          <section className="card"><TabletSystem /></section>
+          <section className="card"><TabletSystem lang={lang} /></section>
         )}
 
         <nav className={"floatnav" + (scrolled ? " show" : "")} aria-label="Quick navigation">

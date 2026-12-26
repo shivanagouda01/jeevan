@@ -10,7 +10,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const slotOf = (time: string): Slot => { const h = Number(time.split(":")[0] || 8); return h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Night"; };
 const slotIcon = (s: Slot) => s === "Morning" ? "🌅" : s === "Afternoon" ? "☀️" : "🌙";
 
-export default function TabletSystem() {
+export default function TabletSystem({ lang = "en" }: { lang?: string }) { const th = lang === "th";
   const [tablets, setTablets] = useState<Tablet[]>([]);
   const [taken, setTaken] = useState<TakenMap>({});
   const [name, setName] = useState(""); const [dose, setDose] = useState("1 tablet");
@@ -65,13 +65,13 @@ export default function TabletSystem() {
 
   return (
     <div>
-      <h2>💊 Tablet System</h2>
-      <div className="stepstrip">1 Add tablet → 2 Time reminder → 3 Tap Taken ✓ → 4 Family sees missed</div>
+      <h2>💊 {th ? "ระบบยาเม็ด" : "Tablet System"}</h2>
+      <div className="stepstrip">{th ? "1 เพิ่มยา → 2 เตือนเวลา → 3 กด Taken ✓ → 4 ครอบครัวเห็นยาที่พลาด" : "1 Add tablet → 2 Time reminder → 3 Tap Taken ✓ → 4 Family sees missed"}</div>
       <p className="muted">Morning, afternoon, night tablets. Parent taps one big button. Missed tablet = family alert.</p>
 
       {missed.length > 0 && <div className="alert">🚨 Missed tablet alert for family: {missed.map(t => `${t.name} (${t.slot} ${t.time})`).join(", ")} — please call and remind. Do not double dose, ask doctor/pharmacist.</div>}
 
-      <h3>Today&apos;s tablets</h3>
+      <h3>{th ? "ยาเม็ดวันนี้" : "Today's tablets"}</h3>
       {tablets.length === 0 ? <div className="note">No tablets yet. Add below, or load demo tablets.</div> :
         <div className="tabletlist">{tablets.map(t => {
           const isTaken = todayTaken.includes(t.id);
@@ -96,7 +96,7 @@ export default function TabletSystem() {
       <div className="bar" style={{ height: 22 }}><i style={{ width: week + "%" }} /></div>
       <p className="muted">Weekly adherence = taken tablets ÷ total tablets, last 7 days.</p>
 
-      <h3>➕ Add tablet</h3>
+      <h3>➕ {th ? "เพิ่มยาเม็ด" : "Add tablet"}</h3>
       <div className="grid">
         <div><div className="q">Tablet name</div><input className="biginput" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Metformin 500" /></div>
         <div><div className="q">Dose</div><input className="biginput" value={dose} onChange={e => setDose(e.target.value)} placeholder="1 tablet after food" /></div>
@@ -106,7 +106,7 @@ export default function TabletSystem() {
       <div className="choices">{(["Morning", "Afternoon", "Night"] as Slot[]).map(s =>
         <button key={s} type="button" className={"choice" + (slot === s ? " on" : "")} onClick={() => { setSlot(s); setTime(s === "Morning" ? "08:00" : s === "Afternoon" ? "13:00" : "20:00"); }}>{slotIcon(s)} {s}</button>)}</div>
       <div className="q">Tablet photo (optional)</div>
-      <input className="biginput" type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)); }} />
+      <label className="filepicker">📷 {th ? "อัปโหลดรูปแผงยา" : "Upload tablet strip photo"}<input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) setPhoto(URL.createObjectURL(f)); }} /></label>
       {photo && <p><img className="preview" src={photo} alt="Tablet strip preview" /></p>}
       <div className="cta" style={{ justifyContent: "flex-start" }}>
         <button className="btn orange" onClick={addTablet}>➕ Add tablet reminder</button>

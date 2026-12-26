@@ -12,11 +12,11 @@ const H: Record<Lang, Record<string, string>> = {
   th: { title: "🧘 กายภาพบำบัดเบา ๆ สำหรับพ่อแม่", where: "1. ปวดตรงไหน?", level: "2. ระดับความปวด?", plan: "3. ท่าออกกำลังกายเบา ๆ ของคุณ", done: "ทำวันนี้แล้ว", start: "▶ เริ่มจับเวลา", stop: "หยุด", watch: "ดูรูปเคลื่อนไหว แล้วทำตามช้า ๆ" },
 };
 
-const LOCS: { id: Loc; icon: string; label: string }[] = [
-  { id: "neck", icon: "🦒", label: "Neck" }, { id: "shoulder", icon: "💪", label: "Shoulder" },
-  { id: "back", icon: "🧍", label: "Back" }, { id: "knee", icon: "🦵", label: "Knee" },
-  { id: "hip", icon: "🍑", label: "Hip" }, { id: "ankle", icon: "🦶", label: "Ankle" },
-  { id: "wrist", icon: "✋", label: "Wrist" }, { id: "general", icon: "🌿", label: "No pain / General" },
+const LOCS: { id: Loc; icon: string; label: string; th: string }[] = [
+  { id: "neck", icon: "🦒", label: "Neck", th: "คอ" }, { id: "shoulder", icon: "💪", label: "Shoulder", th: "ไหล่" },
+  { id: "back", icon: "🧍", label: "Back", th: "หลัง" }, { id: "knee", icon: "🦵", label: "Knee", th: "เข่า" },
+  { id: "hip", icon: "🍑", label: "Hip", th: "สะโพก" }, { id: "ankle", icon: "🦶", label: "Ankle", th: "ข้อเท้า" },
+  { id: "wrist", icon: "✋", label: "Wrist", th: "ข้อมือ" }, { id: "general", icon: "🌿", label: "No pain / General", th: "ไม่ปวด / ทั่วไป" },
 ];
 
 const PLAN: Record<Loc, Ex[]> = {
@@ -137,13 +137,13 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
 
       <div className="q">{t.where}</div>
       <div className="physio-stage">
-        <Body3D loc={loc} anim={plan[sel].anim} playing={playing} onPick={pick} />
+        <Body3D lang={lang} loc={loc} anim={plan[sel].anim} playing={playing} onPick={pick} />
         <div className="physio-side">
           <p className="muted" style={{marginTop:0}}>Tap the <b>red pain area</b> on the real body, or tap a button:</p>
           <div className="choices">
             {LOCS.map((l) => (
               <button key={l.id} type="button" className={"choice" + (loc === l.id ? " on" : "")} onClick={() => pick(l.id)}>
-                {l.icon} {l.label}
+                {l.icon} {lang==="th"?l.th:l.label}
               </button>
             ))}
           </div>
@@ -170,7 +170,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
       </div>
       {level >= 8 && <div className="note"><b>Severe pain today ({level}/10).</b> Rest only. Please tell family and see a doctor. Exercises below are shown for learning — do them only if a doctor says ok.</div>}
 
-      <div className="q">{t.plan} — {LOCS.find((l) => l.id === loc)?.label}</div>
+      <div className="q">{t.plan} — {lang==="th"?LOCS.find((l) => l.id === loc)?.th:LOCS.find((l) => l.id === loc)?.label}</div>
       <div className="grid">
         {plan.map((ex, i) => (
           <div key={ex.name} className={"note excard" + (sel === i ? " sel" : "")} style={{ margin: 0 }} onClick={() => { setSel(i); setPlaying(true); }}>

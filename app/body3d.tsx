@@ -7,14 +7,14 @@ export type AnimKind = "neck" | "arm" | "sit" | "heel" | "leg" | "twist" | "circ
 
 /* Real body photo stays STILL. A large orange guide limb moves over it,
    showing exactly which body part moves, how far, and in which direction. */
-const SPOTS: { loc: PainLoc; label: string; x: number; y: number; lx: number; anchor: "start" | "end" }[] = [
-  { loc: "neck", label: "Neck", x: 50, y: 15.2, lx: 96, anchor: "end" },
-  { loc: "shoulder", label: "Shoulder", x: 30, y: 20.5, lx: 4, anchor: "start" },
-  { loc: "back", label: "Back", x: 50, y: 33, lx: 96, anchor: "end" },
-  { loc: "wrist", label: "Wrist", x: 28.5, y: 51.5, lx: 4, anchor: "start" },
-  { loc: "hip", label: "Hip", x: 63, y: 52, lx: 96, anchor: "end" },
-  { loc: "knee", label: "Knee", x: 40, y: 70.5, lx: 4, anchor: "start" },
-  { loc: "ankle", label: "Ankle", x: 60, y: 91.5, lx: 96, anchor: "end" },
+const SPOTS: { loc: PainLoc; label: string; th: string; x: number; y: number; lx: number; anchor: "start" | "end" }[] = [
+  { loc: "neck", label: "Neck", th: "คอ", x: 50, y: 15.2, lx: 96, anchor: "end" },
+  { loc: "shoulder", label: "Shoulder", th: "ไหล่", x: 30, y: 20.5, lx: 4, anchor: "start" },
+  { loc: "back", label: "Back", th: "หลัง", x: 50, y: 33, lx: 96, anchor: "end" },
+  { loc: "wrist", label: "Wrist", th: "ข้อมือ", x: 28.5, y: 51.5, lx: 4, anchor: "start" },
+  { loc: "hip", label: "Hip", th: "สะโพก", x: 63, y: 52, lx: 96, anchor: "end" },
+  { loc: "knee", label: "Knee", th: "เข่า", x: 40, y: 70.5, lx: 4, anchor: "start" },
+  { loc: "ankle", label: "Ankle", th: "ข้อเท้า", x: 60, y: 91.5, lx: 96, anchor: "end" },
 ];
 const ANIM_LOC: Record<AnimKind, PainLoc> = {
   neck: "neck", arm: "shoulder", sit: "knee", heel: "ankle",
@@ -166,8 +166,8 @@ function Motion({ anim, m, side }: { anim: AnimKind; m: number; side: number }) 
   }
 }
 
-export default function Body3D({ loc, anim, playing, onPick }: {
-  loc: PainLoc; anim: AnimKind; playing: boolean; onPick: (l: PainLoc) => void;
+export default function Body3D({ lang="en", loc, anim, playing, onPick }: {
+  lang?: string; loc: PainLoc; anim: AnimKind; playing: boolean; onPick: (l: PainLoc) => void;
 }) {
   const [view, setView] = useState<"front" | "back">("front");
   const [phase, setPhase] = useState(0); // total slow rep cycles elapsed (fraction = position in rep)
@@ -206,13 +206,13 @@ export default function Body3D({ loc, anim, playing, onPick }: {
         {/* Photo is completely still — only the orange guide limb moves */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={view === "front" ? FRONT : BACK} alt={`Real elderly person full body ${view} view`} draggable={false} />
-        <svg className="realbody-overlay" viewBox="0 0 100 177" preserveAspectRatio="none" aria-hidden="true">
+        <svg className="realbody-overlay" viewBox="-3 0 106 177" preserveAspectRatio="none" aria-hidden="true">
           {SPOTS.map((s) => (
             <g key={s.loc}>
               <line x1={s.x} y1={s.y * 1.77} x2={s.anchor === "start" ? 17 : 83} y2={s.y * 1.77}
                 stroke={loc === s.loc ? "#d62828" : "rgba(11,61,44,.45)"} strokeWidth={loc === s.loc ? 0.7 : 0.35} strokeDasharray="1.4 1" />
               <text x={s.lx} y={s.y * 1.77 + 1.4} textAnchor={s.anchor}
-                className={"rb-label" + (loc === s.loc ? " on" : "")}>{s.label}</text>
+                className={"rb-label" + (loc === s.loc ? " on" : "")}>{lang==="th"?s.th:s.label}</text>
             </g>
           ))}
         </svg>
@@ -235,7 +235,7 @@ export default function Body3D({ loc, anim, playing, onPick }: {
           </button>
         ))}
 
-        {loc !== "general" && <div className="rb-painbadge">🔴 Pain: {SPOTS.find((s) => s.loc === loc)?.label}</div>}
+        {loc !== "general" && <div className="rb-painbadge">🔴 {lang==="th"?"ปวด":"Pain"}: {lang==="th"?SPOTS.find((s) => s.loc === loc)?.th:SPOTS.find((s) => s.loc === loc)?.label}</div>}
         <div className="rb-stepbar" aria-live="polite">
           <span className="rb-stepdots">{[0, 1, 2].map((i) => <i key={i} className={i === step ? "on" : ""} />)}</span>
           <b>Step {step + 1}: {STEPS[anim][step]}</b>
