@@ -6,15 +6,16 @@ import FoodScan from "./food-scan";
 import Physio from "./physio";
 import TabletSystem, { TabletSummary } from "./tablet";
 import Agents from "./agents";
+import TalkAgent from "./talk-agent";
 
 type Lang = "en" | "th";
-type Tab = "home" | "food" | "physio" | "tablets" | "agents";
+type Tab = "home" | "talk" | "food" | "physio" | "tablets" | "agents";
 type CheckIn = { date: string; feeling: string; medicine: string; sleep: string; pain: string; note: string; at: string };
 type Reminder = { name: string; time: string };
 
 const T: Record<Lang, Record<string, string>> = {
-  en: { tag: "Life Companion for Parents", home:"Home", hero: "Two minutes a day. A longer, healthier life for Amma and Appa.", sub: "Jeevan checks in with parents by voice, keeps medicines safe, watches sugar in food, guides gentle physio — and alerts the family if something is wrong.", start: "Start today's check-in", family: "See family dashboard", checkin: "Daily Check-in", familyTab: "Family", medicine: "Medicine", food: "Food & Sugar", physio: "Physio", tablets: "Tablets", agents: "Agents", feeling: "How are you feeling today?", medQ: "Did you take your medicine?", sleepQ: "How did you sleep last night?", painQ: "Any pain today?", yes: "Yes ✅", no: "No ❌", good: "Good 😊", ok: "Okay 😐", bad: "Not good 😟", save: "Save check-in", speak: "🎤 Speak", note: "Anything to tell your family? (type or speak)", insights:"Health Score", demo:"▶ Demo Mode for Judges", sos:"🆘 Emergency SOS", aiNote:"AI Daily Health Note", problem:"Problem: Parents live alone. Medicine, food, sleep and pain problems are found too late.", solution:"Solution: Jeevan asks 4 simple questions every day, then alerts family if something is wrong.", foodScan:"📸 Food Scan", familyAlert:"🚨 Family Alert", how:"How it works", step1:"1. Parent answers by voice or big buttons", step2:"2. Jeevan makes health score + food and medicine help", step3:"3. Family sees alert, SOS and doctor summary" },
-  th: { tag: "เพื่อนคู่ชีวิตสำหรับพ่อแม่", home:"หน้าแรก", hero: "วันละสองนาที เพื่อชีวิตที่ยืนยาวและสุขภาพดีของพ่อแม่", sub: "Jeevan เช็กอินกับพ่อแม่ด้วยเสียง ดูแลยาให้ปลอดภัย ตรวจน้ำตาลในอาหาร แนะนำกายภาพบำบัดเบา ๆ และแจ้งเตือนครอบครัวหากมีสิ่งผิดปกติ", start: "เริ่มเช็กอินวันนี้", family: "ดูแดชบอร์ดครอบครัว", checkin: "เช็กอินประจำวัน", familyTab: "ครอบครัว", medicine: "ยา", food: "อาหารและน้ำตาล", physio: "กายภาพบำบัด", tablets: "ยาเม็ด", agents: "ตัวแทน AI", feeling: "วันนี้รู้สึกอย่างไร?", medQ: "ทานยาแล้วหรือยัง?", sleepQ: "เมื่อคืนนอนหลับดีไหม?", painQ: "วันนี้มีอาการปวดไหม?", yes: "ทานแล้ว ✅", no: "ยังไม่ทาน ❌", good: "ดี 😊", ok: "พอใช้ได้ 😐", bad: "ไม่ค่อยดี 😟", save: "บันทึกเช็กอิน", speak: "🎤 พูด", note: "อยากบอกอะไรครอบครัวไหม? (พิมพ์หรือพูด)", insights:"คะแนนสุขภาพ", demo:"▶ โหมดสาธิตสำหรับกรรมการ", sos:"🆘 SOS ฉุกเฉิน", aiNote:"บันทึกสุขภาพประจำวัน AI", problem:"ปัญหา: พ่อแม่ใช้ชีวิตคนเดียว ปัญหายา อาหาร การนอน และความปวดรู้ช้าเกินไป", solution:"วิธีแก้: Jeevan ถาม 4 คำถามง่าย ๆ ทุกวัน และแจ้งเตือนครอบครัวเมื่อมีสิ่งผิดปกติ", foodScan:"📸 สแกนอาหาร", familyAlert:"🚨 แจ้งเตือนครอบครัว", how:"ทำงานอย่างไร", step1:"1. พ่อแม่ตอบด้วยเสียงหรือปุ่มใหญ่", step2:"2. Jeevan สร้างคะแนนสุขภาพและช่วยเรื่องอาหาร/ยา", step3:"3. ครอบครัวเห็นการแจ้งเตือน SOS และสรุปสำหรับแพทย์" },
+  en: { tag: "Life Companion for Parents", home:"Home", hero: "Two minutes a day. A longer, healthier life for Amma and Appa.", sub: "Jeevan checks in with parents by voice, keeps medicines safe, watches sugar in food, guides gentle physio — and alerts the family if something is wrong.", start: "Start today's check-in", family: "See family dashboard", checkin: "Daily Check-in", familyTab: "Family", medicine: "Medicine", food: "Food & Sugar", physio: "Physio", tablets: "Tablets", agents: "Agents", talk: "Talk", feeling: "How are you feeling today?", medQ: "Did you take your medicine?", sleepQ: "How did you sleep last night?", painQ: "Any pain today?", yes: "Yes ✅", no: "No ❌", good: "Good 😊", ok: "Okay 😐", bad: "Not good 😟", save: "Save check-in", speak: "🎤 Speak", note: "Anything to tell your family? (type or speak)", insights:"Health Score", demo:"▶ Demo Mode for Judges", sos:"🆘 Emergency SOS", aiNote:"AI Daily Health Note", problem:"Problem: Parents live alone. Medicine, food, sleep and pain problems are found too late.", solution:"Solution: Jeevan asks 4 simple questions every day, then alerts family if something is wrong.", foodScan:"📸 Food Scan", familyAlert:"🚨 Family Alert", how:"How it works", step1:"1. Parent answers by voice or big buttons", step2:"2. Jeevan makes health score + food and medicine help", step3:"3. Family sees alert, SOS and doctor summary" },
+  th: { tag: "เพื่อนคู่ชีวิตสำหรับพ่อแม่", home:"หน้าแรก", hero: "วันละสองนาที เพื่อชีวิตที่ยืนยาวและสุขภาพดีของพ่อแม่", sub: "Jeevan เช็กอินกับพ่อแม่ด้วยเสียง ดูแลยาให้ปลอดภัย ตรวจน้ำตาลในอาหาร แนะนำกายภาพบำบัดเบา ๆ และแจ้งเตือนครอบครัวหากมีสิ่งผิดปกติ", start: "เริ่มเช็กอินวันนี้", family: "ดูแดชบอร์ดครอบครัว", checkin: "เช็กอินประจำวัน", familyTab: "ครอบครัว", medicine: "ยา", food: "อาหารและน้ำตาล", physio: "กายภาพบำบัด", tablets: "ยาเม็ด", agents: "ตัวแทน AI", talk: "คุย", feeling: "วันนี้รู้สึกอย่างไร?", medQ: "ทานยาแล้วหรือยัง?", sleepQ: "เมื่อคืนนอนหลับดีไหม?", painQ: "วันนี้มีอาการปวดไหม?", yes: "ทานแล้ว ✅", no: "ยังไม่ทาน ❌", good: "ดี 😊", ok: "พอใช้ได้ 😐", bad: "ไม่ค่อยดี 😟", save: "บันทึกเช็กอิน", speak: "🎤 พูด", note: "อยากบอกอะไรครอบครัวไหม? (พิมพ์หรือพูด)", insights:"คะแนนสุขภาพ", demo:"▶ โหมดสาธิตสำหรับกรรมการ", sos:"🆘 SOS ฉุกเฉิน", aiNote:"บันทึกสุขภาพประจำวัน AI", problem:"ปัญหา: พ่อแม่ใช้ชีวิตคนเดียว ปัญหายา อาหาร การนอน และความปวดรู้ช้าเกินไป", solution:"วิธีแก้: Jeevan ถาม 4 คำถามง่าย ๆ ทุกวัน และแจ้งเตือนครอบครัวเมื่อมีสิ่งผิดปกติ", foodScan:"📸 สแกนอาหาร", familyAlert:"🚨 แจ้งเตือนครอบครัว", how:"ทำงานอย่างไร", step1:"1. พ่อแม่ตอบด้วยเสียงหรือปุ่มใหญ่", step2:"2. Jeevan สร้างคะแนนสุขภาพและช่วยเรื่องอาหาร/ยา", step3:"3. ครอบครัวเห็นการแจ้งเตือน SOS และสรุปสำหรับแพทย์" },
 
 };
 
@@ -212,7 +213,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           <div className="problem"><b>{t.problem}</b></div>
           <p className="solution">{t.solution}</p>
           <div className="cta bigcta">
-            <button className="btn orange" onClick={demoMode}>{t.demo}</button>
+            <button className="btn orange" onClick={demoMode}>{t.demo}</button><Link href="/talk" className="btn" style={{textDecoration:"none"}}>🎙️ {lang==="th"?"คุยกับ Jeevan AI":"Talk to Jeevan AI"}</Link>
           </div>
           <h2 className="howtitle">{t.how}</h2>
           <div className="steps">
@@ -303,6 +304,10 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
           </section>
         )}
 
+        {tab === "talk" && (
+          <section className="card"><TalkAgent lang={lang} /></section>
+        )}
+
         {tab === "food" && (
           <section className="card"><h2>📸 Food Scan</h2><div className="stepstrip">1 Photo scan → 2 Calories + protein → 3 Sugar risk + swap</div><p className="muted">Upload a food photo, or type a food name.</p><FoodScan lang={lang} /><h3>Or type food name</h3>
             <input className="biginput" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. Pad Thai, Som Tam, Khao Soi, mango sticky rice…" onKeyDown={(e) => e.key === "Enter" && checkFood()} />
@@ -332,7 +337,7 @@ export default function JeevanApp({ screen = "home" }: { screen?: Tab }) {
         )}
 
         <nav className="floatnav" aria-label="Jeevan navigation">
-          {([["home", "/", "🏠", t.home], ["food", "/food", "📸", "Food"], ["physio", "/physio", "🧘", t.physio], ["tablets", "/tablets", "💊", t.tablets], ["agents", "/agents", "🤖", t.agents]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
+          {([["home", "/", "🏠", t.home], ["talk", "/talk", "🎙️", t.talk], ["food", "/food", "📸", "Food"], ["physio", "/physio", "🧘", t.physio], ["tablets", "/tablets", "💊", t.tablets], ["agents", "/agents", "🤖", t.agents]] as [Tab, string, string, string][]).map(([k, href, icon, label]) => (
             <Link key={k} href={href} aria-current={tab === k ? "page" : undefined} className={"floatnav-item" + (tab === k ? " on" : "")}><span>{icon}</span>{label}</Link>
           ))}
         </nav>

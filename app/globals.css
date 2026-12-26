@@ -172,3 +172,14 @@ details.expand{border:2px solid #ead9bf;border-radius:18px;padding:14px 18px;mar
 .agentmeta{font-weight:900;color:#0b5d43}
 .hashcode{word-break:break-all;font-size:15px;background:#fff;border:1px dashed #d9c9a8;border-radius:10px;padding:8px;display:block;margin:6px 0}
 @media(max-width:640px){.floatnav-item{font-size:13px;padding:8px 7px}.floatnav-item span{font-size:16px}}
+
+/* Live AI talk agent */
+.talkbox{display:grid;gap:12px;background:#fffdf7;border:2px solid #ead9bf;border-radius:24px;padding:18px;margin:16px 0;max-height:520px;overflow:auto}
+.talkmsg{max-width:86%;border-radius:22px;padding:16px 18px;font-size:22px;line-height:1.45}
+.talkmsg.agent{background:#dff3e8;border:2px solid #0b5d43;color:#0b3d2c;justify-self:start;border-bottom-left-radius:6px}
+.talkmsg.user{background:#ffe3c2;border:2px solid #e07a2f;color:#5c3410;justify-self:end;border-bottom-right-radius:6px}
+.talk-mic{width:100%;border:0;border-radius:999px;background:#0b5d43;color:#fff;font-size:30px;font-weight:900;padding:24px 18px;margin:20px 0 14px;box-shadow:0 14px 34px rgba(11,93,67,.35);cursor:pointer}
+.talk-mic.listening{background:#c62828;animation:talkpulse 1s ease-in-out infinite}
+@keyframes talkpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.talk-inputrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch}
+@media(max-width:640px){.talkmsg{max-width:94%;font-size:20px}.talk-mic{font-size:26px;padding:20px 12px}.talk-inputrow{grid-template-columns:1fr}.floatnav-item{font-size:12px;padding:8px 6px}.floatnav-item span{font-size:15px}}
