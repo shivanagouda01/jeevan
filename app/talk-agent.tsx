@@ -63,37 +63,96 @@ function saveAnswers(a: Answers, note: string) {
   return "";
 }
 
+
 export default function TalkAgent({ lang = "en" }: { lang?: string }) {
   const th = lang === "th";
   const [stage, setStage] = useState<Stage>("feeling");
   const [answers, setAnswers] = useState<Answers>({});
-  const [msgs, setMsgs] = useState<Msg[]>([{ who: "agent", text: th ? Q.feeling.th : Q.feeling.en }]);
-  const [input, setInput] = useState(""); const [listening, setListening] = useState(false);
-  const [thinking, setThinking] = useState(false); const [voiceOn, setVoiceOn] = useState(true);
-  const [emergency, setEmergency] = useState(false); const [savedNote, setSavedNote] = useState("");
-  const recRef = useRef<any>(null); const endRef = useRef<HTMLDivElement>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [callState, setCallState] = useState<"idle"|"speaking"|"listening"|"thinking"|"ended">("idle");
+  const [muted, setMuted] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [emergency, setEmergency] = useState(false);
+  const [savedNote, setSavedNote] = useState("");
+  const [liveText, setLiveText] = useState("");
+  const recRef = useRef<any>(null);
+  const callRef = useRef(false); const mutedRef = useRef(false);
+  const speakingRef = useRef(false); const thinkingRef = useRef(false);
+  const stageRef = useRef<Stage>("feeling"); const answersRef = useRef<Answers>({});
+  const spokenRef = useRef(""); const endRef = useRef<HTMLDivElement>(null);
+  const inCall = callState !== "idle" && callState !== "ended";
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msgs, thinking]);
-  useEffect(() => () => { try { recRef.current?.stop(); window.speechSynthesis?.cancel(); } catch {} }, []);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msgs]);
+  useEffect(() => { if (!inCall) return; const t = setInterval(() => setSeconds(s => s + 1), 1000); return () => clearInterval(t); }, [inCall]);
+  useEffect(() => () => { callRef.current = false; try { recRef.current?.stop(); window.speechSynthesis?.cancel(); } catch {} }, []);
+
+  const mmss = `${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
+
+  function startListening() {
+    if (!callRef.current || mutedRef.current) return;
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) { setLiveText(th ? "เบราว์เซอร์นี้ใช้ไมค์ไม่ได้ แตะคำตอบแทน" : "Mic not available in this browser — tap an answer below."); return; }
+    if (recRef.current) return;
+    const rec = new SR(); recRef.current = rec;
+    rec.lang = th ? "th-TH" : "en-IN"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e: any) => {
+      let final = "", interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) final += r[0].transcript; else interim += r[0].transcript;
+      }
+      const heard = (final || interim).trim(); if (!heard) return;
+      // Ignore echo of Jeevan's own voice while speaking
+      const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9\u0E00-\u0E7F ]/g, " ").split(/\s+/).filter(w => w.length > 2);
+      const spokenWords = new Set(norm(spokenRef.current));
+      const heardWords = norm(heard);
+      const overlap = heardWords.filter(w => spokenWords.has(w)).length;
+      const isEcho = speakingRef.current && heardWords.length > 0 && overlap / heardWords.length > 0.6;
+      if (isEcho) return;
+      setLiveText(heard);
+      if (speakingRef.current && heardWords.length >= 2) {
+        // Interrupt: user started talking, stop Jeevan speaking
+        try { window.speechSynthesis?.cancel(); } catch {}
+        speakingRef.current = false;
+      }
+      if (final.trim() && !thinkingRef.current) { setLiveText(""); answer(final.trim()); }
+    };
+    rec.onend = () => {
+      recRef.current = null;
+      if (callRef.current && !mutedRef.current) setTimeout(startListening, 350);
+    };
+    rec.onerror = (e: any) => {
+      if (e?.error === "not-allowed" || e?.error === "service-not-allowed") {
+        setLiveText(th ? "กรุณาอนุญาตไมโครโฟน" : "Please allow microphone permission, then tap Call again.");
+        endCall();
+      }
+    };
+    try { rec.start(); if (!speakingRef.current && !thinkingRef.current) setCallState("listening"); }
+    catch { recRef.current = null; if (callRef.current) setTimeout(startListening, 600); }
+  }
 
   function speakText(text: string) {
-    if (!voiceOn || typeof window === "undefined" || !window.speechSynthesis) return;
+    spokenRef.current = text;
+    if (typeof window === "undefined" || !window.speechSynthesis) { setCallState("listening"); startListening(); return; }
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[✅🚨😊😐😟😴❌🎤🆘]/g, ""));
-      u.lang = th ? "th-TH" : "en-IN"; u.rate = 0.92;
+      const u = new SpeechSynthesisUtterance(text.replace(/[✅🚨😊😐😟😴❌🎤🆘🌿]/g, ""));
+      u.lang = th ? "th-TH" : "en-IN"; u.rate = 0.94;
       const v = window.speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith(th ? "th" : "en"));
       if (v) u.voice = v;
+      speakingRef.current = true; setCallState("speaking");
+      u.onend = () => { speakingRef.current = false; if (callRef.current) { setCallState(mutedRef.current ? "speaking" : "listening"); startListening(); } };
+      u.onerror = () => { speakingRef.current = false; if (callRef.current) { setCallState("listening"); startListening(); } };
       window.speechSynthesis.speak(u);
-    } catch {}
+      startListening(); // keep listening so user can interrupt
+    } catch { speakingRef.current = false; setCallState("listening"); startListening(); }
   }
 
   async function aiReply(userText: string, nextQ: string, a: Answers): Promise<string> {
-    const fallback = th
-      ? `ขอบคุณที่บอกผมครับ ผมบันทึกให้แล้ว ${nextQ}`
-      : `Thank you for telling me. I have noted it with care. ${nextQ}`;
+    const fallback = th ? `ขอบคุณที่บอกผมครับ ผมบันทึกให้แล้ว ${nextQ}` : `Thank you for telling me. I have noted it with care. ${nextQ}`;
     try {
-      const prompt = `You are Jeevan, a warm live AI care companion talking with an elderly parent in ${th ? "Thai" : "simple English"}. Parent just said: "${userText}". Known today: ${JSON.stringify(a)}. Reply in maximum 2 short caring sentences. Do not diagnose, do not prescribe medicine, do not claim to be a doctor. If pain is mentioned, be gentle and suggest rest and telling family if it gets worse. End by asking exactly this next question: "${nextQ}"`;
+      const prompt = `You are Jeevan, a warm live AI care companion on a voice call with an elderly parent in ${th ? "Thai" : "simple English"}. Parent just said: "${userText}". Known today: ${JSON.stringify(a)}. Reply in maximum 2 short caring sentences, spoken style. Do not diagnose, do not prescribe medicine, do not claim to be a doctor. End by asking exactly this next question: "${nextQ}"`;
       const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
       if (r.ok) { const j = await r.json(); if (j?.text) return String(j.text).slice(0, 500); }
     } catch {}
@@ -101,100 +160,114 @@ export default function TalkAgent({ lang = "en" }: { lang?: string }) {
   }
 
   async function answer(raw: string) {
-    const text = raw.trim(); if (!text || thinking) return;
+    const text = raw.trim(); if (!text || thinkingRef.current) return;
     setInput(""); setMsgs(m => [...m, { who: "user", text }]);
-    const a = parse(stage, text, answers); setAnswers(a);
-    const isEmergency = EMERGENCY.some(k => text.toLowerCase().includes(k)) || (a.pain === "High" && /chest|breath|หน้าอก|หายใจ/.test(text.toLowerCase()));
+    const curStage = stageRef.current;
+    const a = parse(curStage, text, answersRef.current);
+    answersRef.current = a; setAnswers(a);
+    const isEmergency = EMERGENCY.some(k => text.toLowerCase().includes(k));
     const tabletName = saveAnswers(a, text);
     if (tabletName) setSavedNote(`✅ Tablet marked taken: ${tabletName}`);
-    else if (a.painWhere) setSavedNote(`✅ Pain saved: ${a.painWhere} (${a.pain || "Mild"}) — see Physio for gentle exercise.`);
-    else setSavedNote(th ? "✅ บันทึกเช็กอินวันนี้แล้ว" : "✅ Today's check-in saved from this talk.");
+    else if (a.painWhere) setSavedNote(`✅ Pain saved: ${a.painWhere} (${a.pain || "Mild"})`);
+    else setSavedNote(th ? "✅ บันทึกแล้ว" : "✅ Saved from this call.");
 
     if (isEmergency) {
-      setEmergency(true); setStage("done");
-      const msg = th ? "อาการนี้อาจฉุกเฉินครับ กรุณานั่งพัก โทรหาครอบครัวหรือ 1669 ทันที ผมไม่ใช่หมอ อย่ารอครับ" : "This may be an emergency. Please sit down, call family or emergency 1669 now. I am not a doctor — do not wait.";
-      setMsgs(m => [...m, { who: "agent", text: msg }]); speakText(msg); return;
+      setEmergency(true); stageRef.current = "done"; setStage("done");
+      const msg = th ? "อาการนี้อาจฉุกเฉินครับ นั่งพัก โทรหาครอบครัวหรือ 1669 ทันที ผมไม่ใช่หมอ อย่ารอครับ" : "This may be an emergency. Sit down and call family or 1669 now. I am not a doctor — do not wait.";
+      setMsgs(m => [...m, { who: "agent", text: msg }]); if (callRef.current) speakText(msg); return;
     }
-
     let next: Stage = "done";
-    if (stage === "feeling") next = "pain";
-    else if (stage === "pain") next = a.pain && a.pain !== "None" ? "painWhere" : "sleep";
-    else if (stage === "painWhere") next = "sleep";
-    else if (stage === "sleep") next = "tablet";
-    else if (stage === "tablet") next = "food";
+    if (curStage === "feeling") next = "pain";
+    else if (curStage === "pain") next = a.pain && a.pain !== "None" ? "painWhere" : "sleep";
+    else if (curStage === "painWhere") next = "sleep";
+    else if (curStage === "sleep") next = "tablet";
+    else if (curStage === "tablet") next = "food";
     else next = "done";
-    setStage(next);
+    stageRef.current = next; setStage(next);
 
     const nextQ = next === "done"
-      ? (th ? "วันนี้ครบแล้วครับ ผมบันทึกความรู้สึก การนอน ยา อาหาร และความปวดให้ครอบครัวแล้ว พักผ่อน ดื่มน้ำ และเดินเบา ๆ นะครับ" : "All done for today. I saved your feeling, sleep, tablet, food and pain for your family. Rest well, drink water, and take a gentle walk.")
+      ? (curStage === "done"
+          ? (th ? "ผมอยู่คุยต่อได้ครับ มีอะไรอยากบอกอีกไหม หรือแตะวางสายได้เลย" : "I can keep talking. Anything else you want to tell me, or tap End call anytime.")
+          : (th ? "วันนี้ครบแล้วครับ ผมบันทึกให้ครอบครัวแล้ว พักผ่อน ดื่มน้ำ เดินเบา ๆ นะครับ คุยต่อได้เลย" : "All done for today. I saved everything for your family. Rest, drink water, gentle walk. We can keep talking."))
       : (th ? Q[next].th : Q[next].en);
-    setThinking(true);
-    const reply = next === "done"
-      ? (th ? `ขอบคุณครับ ${nextQ}` : `Thank you. ${nextQ}`)
-      : await aiReply(text, nextQ, a);
-    setThinking(false);
-    setMsgs(m => [...m, { who: "agent", text: reply }]); speakText(reply);
+    thinkingRef.current = true; setCallState("thinking");
+    const reply = next === "done" && curStage !== "done" ? (th ? `ขอบคุณครับ ${nextQ}` : `Thank you. ${nextQ}`) : await aiReply(text, nextQ, a);
+    thinkingRef.current = false;
+    setMsgs(m => [...m, { who: "agent", text: reply }]);
+    if (callRef.current) speakText(reply);
   }
 
-  function listen() {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) { setMsgs(m => [...m, { who: "agent", text: th ? "เบราว์เซอร์นี้ใช้เสียงไม่ได้ครับ แตะปุ่มคำตอบหรือพิมพ์แทนได้เลย" : "Voice is not available in this browser. Tap a quick answer or type — that works fully." }]); return; }
-    if (listening) { try { recRef.current?.stop(); } catch {} setListening(false); return; }
-    const rec = new SR(); recRef.current = rec;
-    rec.lang = th ? "th-TH" : "en-IN"; rec.interimResults = true;
-    rec.onresult = (e: any) => {
-      let final = "", interim = "";
-      for (const r of e.results) { if (r.isFinal) final += r[0].transcript; else interim += r[0].transcript; }
-      setInput(final || interim);
-      if (final) { setListening(false); answer(final); }
-    };
-    rec.onend = () => setListening(false); rec.onerror = () => setListening(false);
-    setListening(true); try { rec.start(); } catch { setListening(false); }
-  }
-
-  function restart() {
-    setStage("feeling"); setAnswers({}); setEmergency(false); setSavedNote("");
+  function startCall() {
+    callRef.current = true; mutedRef.current = false; setMuted(false);
+    setSeconds(0); setEmergency(false); setSavedNote(""); setLiveText("");
+    stageRef.current = "feeling"; answersRef.current = {}; setStage("feeling"); setAnswers({});
     const first = th ? Q.feeling.th : Q.feeling.en;
-    setMsgs([{ who: "agent", text: first }]); speakText(first);
+    setMsgs([{ who: "agent", text: first }]);
+    speakText(first); // AI speaks first, then listens continuously
   }
+
+  function endCall() {
+    callRef.current = false; speakingRef.current = false; thinkingRef.current = false;
+    try { recRef.current?.stop(); } catch {} recRef.current = null;
+    try { window.speechSynthesis?.cancel(); } catch {}
+    setCallState("ended"); setLiveText("");
+  }
+
+  function toggleMute() {
+    const next = !muted; setMuted(next); mutedRef.current = next;
+    if (next) { try { recRef.current?.stop(); } catch {} recRef.current = null; setLiveText(th ? "ปิดไมค์อยู่" : "You are muted"); }
+    else { setLiveText(""); startListening(); if (!speakingRef.current) setCallState("listening"); }
+  }
+
+  const status = callState === "idle" ? (th ? "แตะโทรเพื่อเริ่มคุย" : "Tap Call to start talking")
+    : callState === "ended" ? (th ? "วางสายแล้ว" : "Call ended")
+    : muted ? (th ? "ปิดไมค์อยู่" : "Muted")
+    : callState === "speaking" ? (th ? "Jeevan กำลังพูด… พูดแทรกได้" : "Jeevan is speaking… you can interrupt")
+    : callState === "thinking" ? (th ? "กำลังคิด…" : "Thinking…")
+    : (th ? "กำลังฟัง… พูดได้เลย" : "Listening… just speak");
 
   return (
     <div>
-      <h2>🎙️ {th ? "คุยกับ Jeevan AI" : "Talk to Jeevan AI"}</h2>
-      <div className="stepstrip">{th ? "1 แตะไมค์ → 2 พูด → 3 Jeevan ตอบและบันทึก → 4 ครอบครัวเห็น" : "1 Tap mic → 2 Speak → 3 Jeevan replies + saves → 4 Family sees it"}</div>
-      <p className="muted">{th ? "เพื่อน AI ดูแล ถามความรู้สึก ความปวด การนอน ยา และอาหาร ไม่ใช่หมอ" : "Live caring AI agent. It asks feeling, pain, sleep, tablet and food — and saves today's check-in. Not a doctor."}</p>
+      <h2>📞 {th ? "โทรคุยกับ Jeevan AI" : "Live Call with Jeevan AI"}</h2>
+      <p className="muted">{th ? "เหมือนโทรศัพท์จริง Jeevan พูดก่อน ฟังต่อเนื่อง ไม่ต้องแตะไมค์ทุกประโยค" : "Like a real phone call. Jeevan speaks first and listens continuously — no tapping the mic every sentence."}</p>
 
       {emergency && <div className="alert">🆘 {th ? "อาจฉุกเฉิน โทรครอบครัวหรือ 1669 ทันที" : "Possible emergency — call family or 1669 now."}<br />
-        <a href="tel:1669" style={{ textDecoration: "underline" }}>📞 Call 1669</a> · <a href="tel:+919999999999" style={{ textDecoration: "underline" }}>📞 Call family</a></div>}
+        <a href="tel:1669" style={{ textDecoration: "underline" }}>📞 Call 1669</a></div>}
 
-      <div className="talkbox" aria-live="polite">
-        {msgs.map((m, i) => <div key={i} className={"talkmsg " + m.who}><b>{m.who === "agent" ? "🌿 Jeevan" : th ? "คุณ" : "You"}</b><br />{m.text}</div>)}
-        {thinking && <div className="talkmsg agent"><b>🌿 Jeevan</b><br />{th ? "กำลังคิด…" : "Thinking with care…"}</div>}
-        <div ref={endRef} />
+      <div className={"callstage " + callState + (muted ? " muted" : "")}>
+        <div className="call-avatar">🌿</div>
+        <div className="call-name">Jeevan AI</div>
+        <div className="call-status">{status}{inCall ? ` · ${mmss}` : ""}</div>
+        <div className="waveform" aria-hidden="true">{[0,1,2,3,4,5,6,7,8].map(i => <span key={i} style={{ animationDelay: `${i * 0.09}s` }} />)}</div>
+        {liveText && <div className="call-live">“{liveText}”</div>}
+        {!inCall
+          ? <button className="call-start" onClick={startCall}>📞 {th ? "โทรหา Jeevan" : "Call Jeevan"}</button>
+          : <div className="call-controls">
+              <button className={"call-btn mute" + (muted ? " on" : "")} onClick={toggleMute}>{muted ? "🔇" : "🎤"}<small>{muted ? (th ? "เปิดไมค์" : "Unmute") : (th ? "ปิดไมค์" : "Mute")}</small></button>
+              <button className="call-btn end" onClick={endCall}>📞<small>{th ? "วางสาย" : "End call"}</small></button>
+            </div>}
       </div>
 
+      {msgs.length > 0 && <div className="talkbox" aria-live="polite">
+        {msgs.map((m, i) => <div key={i} className={"talkmsg " + m.who}><b>{m.who === "agent" ? "🌿 Jeevan" : th ? "คุณ" : "You"}</b><br />{m.text}</div>)}
+        <div ref={endRef} />
+      </div>}
       {savedNote && <div className="ok">{savedNote}</div>}
 
-      {stage !== "done" && <>
-        <div className="q">{th ? "แตะคำตอบ หรือพูด" : "Tap an answer, or speak"}</div>
+      {inCall && stage !== "done" && <>
+        <div className="q">{th ? "พูดได้เลย หรือแตะคำตอบ" : "Just speak, or tap an answer"}</div>
         <div className="choices">{Q[stage].quick.map(q => <button key={q} className="choice" onClick={() => answer(q)}>{q}</button>)}</div>
       </>}
-
-      <button className={"talk-mic" + (listening ? " listening" : "")} onClick={listen} aria-label="Talk to Jeevan">
-        {listening ? (th ? "🔴 กำลังฟัง… พูดเลย" : "🔴 Listening… speak now") : (th ? "🎤 แตะแล้วพูด" : "🎤 Tap and talk")}
-      </button>
       <div className="talk-inputrow">
         <input className="biginput" value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && answer(input)}
-          placeholder={th ? "หรือพิมพ์ที่นี่ เช่น ปวดเข่า" : "Or type here, e.g. knee pain"} />
+          placeholder={th ? "หรือพิมพ์ที่นี่" : "Or type here"} />
         <button className="btn" onClick={() => answer(input)}>{th ? "ส่ง" : "Send"}</button>
       </div>
       <div className="cta" style={{ justifyContent: "flex-start" }}>
-        <button className="btn ghost" onClick={() => { setVoiceOn(v => !v); if (voiceOn) try { window.speechSynthesis?.cancel(); } catch {} }}>{voiceOn ? "🔊 Voice reply ON" : "🔇 Voice reply OFF"}</button>
-        <button className="btn ghost" onClick={restart}>↻ {th ? "เริ่มใหม่" : "Start again"}</button>
         {answers.painWhere && <Link href="/physio" className="btn orange" style={{ textDecoration: "none" }}>🧘 {th ? "กายภาพสำหรับ" : "Physio for"} {answers.painWhere} →</Link>}
-        {stage === "done" && !emergency && <Link href="/" className="btn" style={{ textDecoration: "none" }}>🏠 {th ? "ดูหน้าแรก" : "See Home score"}</Link>}
+        {callState === "ended" && <Link href="/" className="btn" style={{ textDecoration: "none" }}>🏠 {th ? "ดูหน้าแรก" : "See Home score"}</Link>}
       </div>
-      <p className="muted">Honest limit: voice uses your browser microphone; AI reply uses OpenRouter when available, caring script fallback otherwise. General wellness only — chest pain, breathlessness or severe pain = call family / 1669.</p>
+      <p className="muted">Honest limit: continuous voice uses your browser microphone (Chrome best, allow permission). AI reply uses OpenRouter when available, caring script fallback otherwise. Not a doctor — chest pain or severe pain = call family / 1669.</p>
     </div>
   );
 }
