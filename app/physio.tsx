@@ -151,7 +151,7 @@ export default function Physio({ lang, onDoneCount }: { lang: Lang; onDoneCount?
           </div>
           <div className="nowbox">
             <b>▶ Now showing: {plan[sel].name}</b>
-            <span>Watch the arrow on the real body, then copy slowly.</span>
+            <span>Watch the <b>orange guide limb</b> move on the real body, then copy slowly.</span>
             <button type="button" className="btn orange" onClick={() => setPlaying(!playing)}>
               {playing ? "⏸ Pause movement" : "▶ Play movement"}
             </button>
